@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from functools import lru_cache
+from urllib.parse import urlsplit
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +12,34 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     app_mode: str = "FIXTURE"
+    development_cors_origin: str | None = None
+
+    @field_validator("development_cors_origin")
+    @classmethod
+    def local_preview_origin(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "http"
+            or parsed.hostname not in {"localhost", "127.0.0.1"}
+            or parsed.username
+            or parsed.password
+            or parsed.path
+            or parsed.query
+            or parsed.fragment
+            or parsed.port is None
+        ):
+            raise ValueError("Preview origin must be an exact HTTP loopback origin with a port")
+        return value
+
+    @property
+    def allowed_cors_origins(self) -> list[str]:
+        origins = ["http://localhost:3000", "http://127.0.0.1:3000", "http://localhost:3100", "http://127.0.0.1:3100"]
+        if self.app_env == "development" and self.development_cors_origin:
+            origins.append(self.development_cors_origin)
+        return origins
+
     log_level: str = "INFO"
 
     # Ethereum sources.

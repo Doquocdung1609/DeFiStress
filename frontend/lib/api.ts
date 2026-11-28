@@ -1,4 +1,4 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8100";
 
 export type Snapshot = {
   id: string;
@@ -83,6 +83,7 @@ export type HealthStatus = {
 };
 
 export type Position = {
+  weth_usdc_route?: boolean;
   borrower_hash: string;
   health_factor: number;
   collateral_weth: number;
@@ -95,6 +96,7 @@ export type Position = {
 
 export type Run = {
   id: string;
+  scenario_id?: string;
   seed: number;
   status: "PENDING" | "RUNNING" | "COMPLETE" | "FAILED";
   progress_percent: number;
@@ -410,3 +412,6 @@ export function percent(value: number | null | undefined, inputIsRatio = true): 
   const amount = inputIsRatio ? value * 100 : value;
   return `${amount.toFixed(2)}%`;
 }
+
+/** Token quantities are not USD amounts, including in depeg scenarios. */
+export function tokenQuantity(value:number|null|undefined):string{return value==null||!Number.isFinite(value)?"—":new Intl.NumberFormat("vi-VN",{maximumFractionDigits:2}).format(value);}

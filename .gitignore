@@ -24,3 +24,6 @@ data/runs/*.sqlite
 !data/exports/.gitkeep
 .DS_Store
 Thumbs.db
+
+# Machine-local preview configuration
+**/.env.local

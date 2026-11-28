@@ -23,6 +23,7 @@ if [[ ! -d frontend/node_modules/next ]]; then
   (cd frontend && pnpm install --frozen-lockfile)
 fi
 export DATABASE_URL="sqlite:///$root/data/runs/demo.sqlite"
+export APP_ENV=development DEVELOPMENT_CORS_ORIGIN=http://localhost:3100
 export APP_MODE=FIXTURE ASYNC_BACKEND=local ETH_RPC_URL= ETH_ARCHIVE_RPC_URL= GRAPH_API_KEY=
 export TERRA_ARCHIVE_LCD_URL= TERRA_HISTORY_DATA_URL= CURVE_HISTORY_DATA_URL= BRIDGE_FLOW_DATA_URL= COINGECKO_API_KEY=
 export NEXT_PUBLIC_API_URL=http://localhost:8100
@@ -33,7 +34,7 @@ web_pid=$!
 ready=0
 for _ in {1..60}; do
   if ! kill -0 "$api_pid" 2>/dev/null || ! kill -0 "$web_pid" 2>/dev/null; then break; fi
-  if curl -fsS http://127.0.0.1:8100/api/v1/health >/dev/null 2>&1 && curl -fsS http://127.0.0.1:3100/terra/warning-lab | grep -q 'Synthetic B0'; then
+  if curl -fsS http://127.0.0.1:8100/api/v1/health >/dev/null 2>&1 && curl -fsS http://127.0.0.1:3100/ | grep -q '<html'; then
     ready=1
     break
   fi
@@ -45,5 +46,5 @@ if [[ "$ready" -ne 1 ]]; then
   exit 1
 fi
 printf '%s %s\n' "$api_pid" "$web_pid" > "$state"
-echo "Demo ready: http://localhost:3100/terra/overview"
+echo "Demo ready: http://localhost:3100/"
 echo "Stop: scripts/stop_demo.sh"

@@ -6,7 +6,7 @@ from dataclasses import asdict
 from decimal import Decimal
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, Response, status
 
 from backend.app.adapters.rpc import ReadOnlyRpcClient
 from backend.app.config import Settings, get_settings
@@ -163,6 +163,7 @@ def get_positions(snapshot_id: str, repository: Repository = Depends(get_reposit
             {
                 **json_safe(position),
                 "health_factor": float(hf),
+                "weth_usdc_route": position.collateral_weth > 0 and position.debt_usdc > 0,
                 "liquidation_price": float(position.liquidation_price() or 0),
                 "distance_to_liquidation": float(hf - 1) if hf.is_finite() else None,
                 "total_debt": float(position.debt_value()),
@@ -249,6 +250,15 @@ def _run_or_404(repository: Repository, run_id: str) -> dict[str, Any]:
     if not run:
         raise HTTPException(404, "Run not found")
     return run
+
+
+@router.get("/runs")
+def list_saved_runs(
+    limit: int = Query(default=50, ge=1, le=200),
+    offset: int = Query(default=0, ge=0),
+    repository: Repository = Depends(get_repository),
+) -> list[dict[str, Any]]:
+    return repository.list_runs(limit=limit, offset=offset)
 
 
 @router.get("/runs/{run_id}")

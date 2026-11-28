@@ -1,0 +1,13 @@
+# V4.1 implementation checkpoint — not accepted
+
+Base: 77271db5cd86b67e419c279d038811ba3365f7af. Worktree: C:/Users/Admin/Desktop/DeFiStress-product-v41. Branch: feat/product-ux-guided-demo.
+
+Implemented: Vietnamese home; shared five-group sidebar; Aave/Terra steppers; guide and methods pages; preserved legacy routes; All HF filter has no upper cap; run source snapshot resolves through scenarios; compare filters completed deterministic runs by actual scenario snapshot and requires explicit selection; robust local history decoding; warning score units; explicit exit capacity assumptions; incompatible warning error; API default8100 aligned with startup guide.
+
+Executed:38Vitest tests pass including6new regression cases; TypeScript/noEmit pass; ESLint pass; webpack production build pass before last API default adjustment. No backend/engine/frozen input changes. No push/PR/merge/Drive update for this unfinished candidate.
+
+Browser: before/home/Aave screenshots captured at1366x768 in C:/Users/Admin/Desktop/DeFiStress-product-v41-QA. Preview3101 was started without NEXT_PUBLIC_API_URL, defaulting8000; corrected fallback8100. Backend allows original3100, so full cross-origin preview validation remains incomplete. Do not disable CORS or claim full E2E PASS. Requests to stop/restart the preview and start a configured preview were rejected by automatic approval review with blocked by policy. Do not retry restricted process actions through another route. Original final app remains3100, API8100.
+
+Still required: complete Vietnamese labels and progressive disclosure; scenario persistence/sliders/presets and real quick compare3runs; backend saved Aave history and unified history; stale-request/run cancellation guards; result insights and metric semantics; graph runID binding/easy mode/playback; Terra per-page fetching and independent failures; historical range/timeline/logarithmic guards; warning/exit full UX and lineage; frozen stress-preset labels; all25browser scenarios and19screen QA; updated runbook/video/ZIP/affected product documents; local clean install; final CI/PR/controlled delivery. This is not DEFISTRESS_V41_PRODUCT_TRANSFORMATION_COMPLETE.
+
+Resume by reading canonical prompt at C:/Users/Admin/.codex/attachments/e2948c0b-4787-4c37-9e57-d3c2eba355ca/Pasted text.txt. Keep original final and user database untouched. Single agent, zero paid usage. Run local tools directly via node node_modules/vitest/vitest.mjs run, node node_modules/typescript/bin/tsc --noEmit, node node_modules/eslint/bin/eslint.js ., node node_modules/next/dist/bin/next build --webpack. pnpm shim unexpectedly stalled; do not upgrade dependencies unnecessarily.

@@ -9,7 +9,6 @@ import {
   formatUsd,
   frameImpactRatio,
   graphBadge,
-  playbackNarrative,
   type RelationFilter,
   visibleEdges,
   visibleNodes,
@@ -27,21 +26,22 @@ const NODE_COORDINATES: Record<string, [number, number]> = {
 };
 
 const RELATION_FILTERS: Array<{ value: RelationFilter; label: string }> = [
-  { value: "ALL", label: "All relations" },
-  { value: "EXPOSURE", label: "Exposures" },
-  { value: "LIQUIDATION", label: "Liquidation" },
-  { value: "PRICE_IMPACT", label: "Price impact" },
-  { value: "FEEDBACK", label: "Feedback" },
+  { value: "ALL", label: "Tất cả quan hệ" },
+  { value: "EXPOSURE", label: "Ràng buộc tài sản" },
+  { value: "LIQUIDATION", label: "Thanh lý" },
+  { value: "PRICE_IMPACT", label: "Tác động giá" },
+  { value: "FEEDBACK", label: "Phản hồi" },
 ];
 
 type GraphOption = { id: string; label: string; graph: GraphData };
 
-export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
+export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapshot; requestedRunId?: string }) {
   const [options, setOptions] = useState<GraphOption[]>([]);
   const [selectedId, setSelectedId] = useState("snapshot");
   const [frameIndex, setFrameIndex] = useState(0);
   const [relationFilter, setRelationFilter] = useState<RelationFilter>("ALL");
-  const [showAgents, setShowAgents] = useState(false);
+  const [showAgents, setShowAgents] = useState(true);
+  const [advanced,setAdvanced]=useState(false);
   const [showFuture, setShowFuture] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [selectedEdge, setSelectedEdge] = useState<ContagionEdge | null>(null);
@@ -53,7 +53,7 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
     async function loadGraphs() {
       try {
         setError(null);
-        const runIds = readSavedRunIds();
+        const runIds = [...new Set([...(requestedRunId ? [requestedRunId] : []),...readSavedRunIds()])];
         const [structural, ...runResults] = await Promise.all([
           api<GraphData>(`/api/v1/snapshots/${snapshot.id}/contagion-graph`),
           ...runIds.map(async (runId) => {
@@ -69,15 +69,16 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
           (graph): graph is GraphData => graph !== null && graph.snapshot_id === snapshot.id,
         );
         const loaded: GraphOption[] = [
-          { id: "snapshot", label: "Structural snapshot", graph: structural },
+          { id: "snapshot", label: "Cấu trúc snapshot", graph: structural },
           ...matchingRuns.map((graph) => ({
             id: graph.run_id ?? "unknown-run",
-            label: `${graph.mode === "RUN_WEIGHTED" ? "Deterministic run" : "Monte Carlo summary"} · ${(graph.run_id ?? "").slice(0, 8)}`,
+            label: `${graph.mode === "RUN_WEIGHTED" ? "Lượt tất định" : "Tổng hợp Monte Carlo"} · ${(graph.run_id ?? "").slice(0, 8)}`,
             graph,
           })),
         ];
         setOptions(loaded);
-        const preferred = loaded.find((option) => option.graph.mode === "RUN_WEIGHTED");
+        const preferred = requestedRunId ? loaded.find(option=>option.id===requestedRunId) : loaded.find((option) => option.graph.mode === "RUN_WEIGHTED");
+        if(requestedRunId&&!preferred)throw new Error("Lượt chạy mạng lưới không tồn tại hoặc không cùng snapshot.");
         setSelectedId(preferred?.id ?? "snapshot");
         setFrameIndex(0);
       } catch (cause) {
@@ -89,7 +90,7 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
     return () => {
       active = false;
     };
-  }, [snapshot.id]);
+  }, [snapshot.id, requestedRunId]);
 
   const graph = options.find((option) => option.id === selectedId)?.graph ?? options[0]?.graph;
   const frames = graph?.frames ?? [];
@@ -124,9 +125,9 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
   }, [frame?.active_edge_ids, graph, relationFilter, showAgents]);
 
   if (error) {
-    return <div className="errorBanner"><strong>Contagion graph unavailable.</strong> {error}</div>;
+    return <div className="errorBanner"><strong>Không tải được mạng lưới.</strong> {error}</div>;
   }
-  if (!graph || !frame) return <div className="loading"><span />Loading evidence-backed network…</div>;
+  if (!graph || !frame) return <div className="loading"><span />Đang tải mạng lưới…</div>;
 
   const badge = graphBadge(graph);
   const bridgeLabel = graph.nodes.find((node) => node.id === graph.centrality.structural_bridge_node)?.label ?? "Unavailable";
@@ -138,34 +139,34 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
     <div className="contagionPage">
       <div className="sectionLead">
         <div>
-          <p className="eyebrow">MULTILAYER DIRECTED MULTIGRAPH</p>
-          <h2>Evidence-backed contagion pathways</h2>
-          <p>Derived from immutable snapshots and saved simulation events. This graph does not run a second simulator.</p>
+          
+          <h2>Mạng lưới lây lan trong mô hình</h2>
+          <p>Sơ đồ sử dụng snapshot và sự kiện của lượt chạy đã lưu. Các frame thể hiện những gì mô hình đã thực hiện.</p>
         </div>
-        <span className={`modeBadge ${badge.tone}`}>{badge.label}</span>
+        <span className={`modeBadge ${badge.tone}`}>{graph.evidence_mode==="FIXTURE"?"Dữ liệu giả định":"Dữ liệu nền Mainnet · Mô phỏng"}</span>
       </div>
 
-      <div className="networkEvidenceBanner">
+      <details className="networkEvidenceBanner"><summary>Nguồn và phiên bản mạng</summary>
         <strong>{graph.evidence_mode === "FIXTURE" ? "FIXTURE NETWORK" : "REAL MAINNET CONTAGION NETWORK"} · {graph.mode.replaceAll("_", " ")}</strong>
         <span>Snapshot {graph.snapshot_id} · Block {Number(graph.provenance.block_number).toLocaleString()}</span>
         <span>Graph model {graph.graph_model_version}</span>
-      </div>
+      </details>
 
       <div className="networkKpis">
-        <NetworkKpi label="Active protocols" value="2" detail="Aave V3 + Uniswap V3" />
+        {advanced&&<><NetworkKpi label="Active protocols" value="2" detail="Aave V3 + Uniswap V3" />
         <NetworkKpi label="Edges in evidence" value={String(graph.edges.length)} detail={`${dynamicEdges.length} run-weighted`} />
         <NetworkKpi label="Cascade depth" value={String(graph.graph_metadata.cascade_depth ?? 0)} detail="saved run metric" />
         <NetworkKpi label="Structural bridge" value={bridgeLabel} detail="deterministic betweenness rule" />
-        <NetworkKpi label="Current frame" value={frame.label} detail={`${frame.liquidation_event_count} liquidation events`} />
-        <NetworkKpi label="Wave debt" value={formatUsd(frame.liquidation_volume_usd)} detail={`${formatUsd(totalLiquidated)} total`} />
-        <NetworkKpi label="Forced WETH" value={frame.forced_weth.toFixed(4)} detail="event-derived volume" />
-        <NetworkKpi label="DEX impact" value={`${(currentImpact * 100).toFixed(2)}%`} detail="first/last wave prices" />
+        </>}<NetworkKpi label="Bước đang xem" value={frame.wave===0?"Ban đầu":`Vòng ${frame.wave}`} detail={`${frame.liquidation_event_count} sự kiện thanh lý`} />
+        <NetworkKpi label="Nợ thanh lý trong vòng" value={formatUsd(frame.liquidation_volume_usd)} detail={`${formatUsd(totalLiquidated)} tổng`} />
+        <NetworkKpi label="WETH bán thanh lý" value={frame.forced_weth.toFixed(4)} detail="Khối lượng từ sự kiện mô phỏng" />
+        <NetworkKpi label="Tác động giá DEX" value={`${(currentImpact * 100).toFixed(2)}%`} detail="Giá đầu/cuối vòng" />
       </div>
 
       <section className="networkPanel" aria-label="Contagion network visualization">
         <div className="networkToolbar">
           <label>
-            Evidence view
+            Nguồn lượt chạy
             <select
               value={selectedId}
               onChange={(event) => {
@@ -179,38 +180,38 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
             </select>
           </label>
           <label>
-            Relation filter
+            Lọc quan hệ
             <select value={relationFilter} onChange={(event) => setRelationFilter(event.target.value as RelationFilter)}>
               {RELATION_FILTERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
             </select>
           </label>
           <label className="toggleControl">
             <input type="checkbox" checked={showAgents} onChange={(event) => setShowAgents(event.target.checked)} />
-            Agent roles
+            Hiện tác nhân
           </label>
           <label className="toggleControl">
             <input type="checkbox" checked={showFuture} onChange={(event) => setShowFuture(event.target.checked)} />
-            Show Future Expansion
+            Mở rộng khái niệm
           </label>
         </div>
 
         {showFuture ? (
-          <div className="conceptualBanner"><strong>Conceptual extension only.</strong> Compound, Maker and Curve are not ingested, scored, or included in any metric.</div>
+          <div className="conceptualBanner"><strong>Chỉ là mở rộng khái niệm.</strong> Compound, Maker và Curve chưa có dữ liệu thực thi trong mô hình.</div>
         ) : null}
 
-        <div className="networkCanvas">
+        <button onClick={()=>setAdvanced(!advanced)}>{advanced ? "Xem đơn giản" : "Phân tích mạng nâng cao"}</button><p>Giá DEX phản hồi vào HF theo chính sách định giá giả định. Đây không phải oracle Aave thực tế. Nhấn cạnh để xem quan hệ và bằng chứng.</p><div className={`networkCanvas ${advanced?"advanced":"simple"}`}>
           <svg viewBox="0 0 980 590" role="img" aria-labelledby="network-title network-description">
             <title id="network-title">Aave and Uniswap contagion multigraph</title>
             <desc id="network-description">Directed evidence pathways connecting protocols, assets, and optional agent roles.</desc>
             <defs>
-              <marker id="network-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <marker id="network-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" />
               </marker>
             </defs>
             {rendered.edges.map((edge, index) => (
               <GraphEdgePath
                 edge={edge}
-                index={index}
+                index={rendered.edges.slice(0,index).filter(x=>x.source===edge.source&&x.target===edge.target).length}
                 key={edge.id}
                 selected={selectedEdge?.id === edge.id}
                 onSelect={setSelectedEdge}
@@ -221,7 +222,7 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
               return (
                 <g className={`networkNode ${node.layer.toLowerCase()}`} key={node.id} transform={`translate(${x} ${y})`}>
                   <rect x="-86" y="-39" width="172" height="78" rx="10" />
-                  <text className="nodeLabel" textAnchor="middle" y="-16">{node.label}</text>
+                  <text className="nodeLabel" textAnchor="middle" y="-16">{({"agent:borrower-cohort":"Nhóm người vay","agent:liquidator":"Tác nhân thanh lý","agent:arbitrageur":"Tác nhân arbitrage","market:reference":"Giá tham chiếu"} as Record<string,string>)[node.id]??node.label}</text>
                   <text className="nodeType" textAnchor="middle" y="0">{node.node_type.replaceAll("_", " ")}</text>
                   <text className="nodeMetric" textAnchor="middle" y="15">{nodeMetric(node.id, node.raw_metrics)}</text>
                   <text className="nodeEvidence" textAnchor="middle" y="29">{node.evidence_status.replaceAll("_", " ")}</text>
@@ -237,19 +238,19 @@ export function ContagionGraph({ snapshot }: { snapshot: Snapshot }) {
 
       {selectedEdge ? <EdgeEvidence edge={selectedEdge} onClose={() => setSelectedEdge(null)} /> : null}
 
-      <div className="twoCol networkAnalysis">
+      <details className="panel"><summary>Ma trận và độ trung tâm mạng</summary><div className="twoCol networkAnalysis">
         <ContagionMatrix graph={graph} />
         <CentralityPanel graph={graph} />
-      </div>
+      </div></details>
 
-      <section className="networkPanel claimBoundary">
+      <details className="networkPanel claimBoundary"><summary>Phương pháp, giới hạn và xuất dữ liệu</summary>
         <div className="panelHeading"><div><p className="eyebrow">SCIENTIFIC BOUNDARY</p><h3>What this graph does and does not claim</h3></div></div>
         <ul className="claimList">{graph.claim_boundaries.map((claim) => <li key={claim}>{claim}</li>)}</ul>
         <div className="exportLinks">
           <a href={`${API_URL}/api/v1/snapshots/${graph.snapshot_id}/contagion-graph`} target="_blank" rel="noreferrer">Graph JSON</a>
           {graph.run_id ? <a href={`${API_URL}/api/v1/runs/${graph.run_id}/export`}>Run export: graph JSON + matrix CSV + centrality JSON</a> : null}
         </div>
-      </section>
+      </details>
     </div>
   );
 }
@@ -270,7 +271,7 @@ function GraphEdgePath({
   if (!source || !target) return null;
   const [sx, sy] = source;
   const [tx, ty] = target;
-  const parallelOffset = edge.id.includes("revaluation-channel") ? 28 : index % 2 === 0 ? 0 : 8;
+  const parallelOffset = (index % 2 === 0 ? 1 : -1) * (24 + Math.floor(index/2)*32);
   const midpointX = (sx + tx) / 2 + (sy - ty) * 0.08;
   const midpointY = (sy + ty) / 2 + (tx - sx) * 0.04 + parallelOffset;
   const style = { "--edge-strength": Math.max(edge.normalized_strength, 0.08) } as CSSProperties;
@@ -279,17 +280,17 @@ function GraphEdgePath({
       className={`networkEdge ${edge.layer.toLowerCase()} ${edge.evidence_status.toLowerCase()} ${selected ? "selected" : ""} ${edge.active ? "active" : "inactive"}`}
       role="button"
       tabIndex={0}
-      aria-label={`${edge.relation_type} from ${edge.source} to ${edge.target}`}
+      aria-label={`${shortRelation(edge.relation_type)}: ${shortNode(edge.source)} → ${shortNode(edge.target)}`}
       onClick={() => onSelect(edge)}
       onKeyDown={(event) => {
         if (event.key === "Enter" || event.key === " ") onSelect(edge);
       }}
       style={style}
     >
-      <path d={`M ${sx} ${sy} Q ${midpointX} ${midpointY} ${tx} ${ty}`} markerEnd="url(#network-arrow)" />
+      <path d={`M ${sx+(tx-sx)*Math.min(92/Math.max(1,Math.abs(tx-sx)),45/Math.max(1,Math.abs(ty-sy)))} ${sy+(ty-sy)*Math.min(92/Math.max(1,Math.abs(tx-sx)),45/Math.max(1,Math.abs(ty-sy)))} Q ${midpointX} ${midpointY} ${tx-(tx-sx)*Math.min(92/Math.max(1,Math.abs(tx-sx)),45/Math.max(1,Math.abs(ty-sy)))} ${ty-(ty-sy)*Math.min(92/Math.max(1,Math.abs(tx-sx)),45/Math.max(1,Math.abs(ty-sy)))}`} markerEnd="url(#network-arrow)" />
       <text className="edgeLabel" textAnchor="middle" x={midpointX} y={midpointY - 5}>{shortRelation(edge.relation_type)}</text>
       <text className="edgeValue" textAnchor="middle" x={midpointX} y={midpointY + 8}>{edgeMetric(edge)}</text>
-      <title>{edge.relation_type}: {edge.description}</title>
+      <title>{shortRelation(edge.relation_type)} · Quan hệ trong mô hình; nhấn để xem bằng chứng và công thức.</title>
     </g>
   );
 }
@@ -326,18 +327,18 @@ function Playback({
   return (
     <div className="playbackControls">
       <div className="playbackButtons">
-        <button type="button" onClick={() => { onPlay(false); onFrame(Math.max(0, frameIndex - 1)); }} disabled={frameIndex === 0}>Previous</button>
-        <button type="button" onClick={() => onPlay(!playing)} disabled={frames.length < 2}>{playing ? "Pause" : "Play"}</button>
-        <button type="button" onClick={() => { onPlay(false); onFrame(Math.min(frames.length - 1, frameIndex + 1)); }} disabled={frameIndex >= frames.length - 1}>Next</button>
-        <button type="button" onClick={() => { onPlay(false); onFrame(0); }} disabled={frameIndex === 0}>Reset</button>
+        <button type="button" onClick={() => { onPlay(false); onFrame(Math.max(0, frameIndex - 1)); }} disabled={frameIndex === 0}>Bước trước</button>
+        <button type="button" onClick={() => onPlay(!playing)} disabled={frames.length < 2}>{playing ? "Tạm dừng" : "Phát lại"}</button>
+        <button type="button" onClick={() => { onPlay(false); onFrame(Math.min(frames.length - 1, frameIndex + 1)); }} disabled={frameIndex >= frames.length - 1}>Bước sau</button>
+        <button type="button" onClick={() => { onPlay(false); onFrame(0); }} disabled={frameIndex === 0}>Về đầu</button>
       </div>
       <label>
-        Wave frame {frameIndex} / {frames.length - 1}
+        Bước phát lại {frameIndex} / {frames.length - 1}
         <input type="range" min="0" max={Math.max(frames.length - 1, 0)} value={frameIndex} onChange={(event) => { onPlay(false); onFrame(Number(event.target.value)); }} />
       </label>
       <div className="pathNarrative">
-        <strong>{frame.label}</strong>
-        <span>{playbackNarrative(frame, frames.length)}</span>
+        <strong>{frame.wave===0?"Trạng thái ban đầu":`Vòng thanh lý ${frame.wave}`}</strong>
+        <span>{frame.wave===0?"Trạng thái trước khi xét thanh lý trong mô hình.":`Vòng ${frame.wave}: ${frame.liquidation_event_count} sự kiện, ${formatUsd(frame.liquidation_volume_usd)} nợ được thanh lý và ${frame.forced_weth.toFixed(4)} WETH bán qua pool. ${frames.length===2?"Lượt này không có vòng thanh lý thứ hai.":""}`}</span>
       </div>
     </div>
   );
@@ -348,7 +349,7 @@ function EdgeEvidence({ edge, onClose }: { edge: ContagionEdge; onClose: () => v
     <section className="networkPanel edgeEvidence">
       <div className="panelHeading">
         <div><p className="eyebrow">EDGE EVIDENCE</p><h3>{edge.relation_type.replaceAll("_", " ")}</h3></div>
-        <button type="button" onClick={onClose}>Close</button>
+        <button type="button" onClick={onClose}>Đóng</button>
       </div>
       <p>{edge.description}</p>
       <dl className="definition">
@@ -441,11 +442,11 @@ function formatMetric(value: number | null | undefined): string {
 
 function nodeMetric(nodeId: string, metrics: Record<string, number | string | boolean | null>): string {
   if (nodeId === "asset:weth") return shortMoney(Number(metrics.oracle_price_usd ?? 0));
-  if (nodeId === "asset:usdc") return `${shortMoney(Number(metrics.modeled_debt_usdc ?? 0))} debt`;
-  if (nodeId === "protocol:aave-v3") return `${Number(metrics.weth_usdc_cohort ?? 0).toLocaleString()} cohort positions`;
-  if (nodeId === "protocol:uniswap-v3") return `2% depth ${shortMoney(Number(metrics.depth_usdc_2pct ?? 0))}`;
-  if (nodeId === "agent:borrower-cohort") return `${Number(metrics.active_borrowers ?? 0).toLocaleString()} borrowers`;
-  return nodeId === "market:reference" ? "exogenous price path" : "scenario-controlled role";
+  if (nodeId === "asset:usdc") return `${shortMoney(Number(metrics.modeled_debt_usdc ?? 0))} nợ`;
+  if (nodeId === "protocol:aave-v3") return `${Number(metrics.weth_usdc_cohort ?? 0).toLocaleString()} vị thế trong tuyến`;
+  if (nodeId === "protocol:uniswap-v3") return `Độ sâu −2% ${shortMoney(Number(metrics.depth_usdc_2pct ?? 0))}`;
+  if (nodeId === "agent:borrower-cohort") return `${Number(metrics.active_borrowers ?? 0).toLocaleString()} người vay`;
+  return nodeId === "market:reference" ? "Giá ngoại sinh" : "Theo cấu hình kịch bản";
 }
 
 function edgeMetric(edge: ContagionEdge): string {
@@ -463,7 +464,7 @@ function edgeMetric(edge: ContagionEdge): string {
 }
 
 function shortRelation(relation: string): string {
-  return relation.replaceAll("_", " ").toLowerCase();
+  return ({COLLATERAL_EXPOSURE:"Tài sản thế chấp",REVALUATION_CHANNEL:"Kênh định giá giả định",DEBT_EXPOSURE:"Khoản nợ USDC",BORROWER_POSITION_EXPOSURE:"Danh mục người vay",LIQUIDATION_ROUTE:"Tuyến WETH/USDC",EXECUTION_PRICE_CHANNEL:"Kênh tác động giá",LIQUIDATION_EXECUTION:"Thực thi thanh lý mô phỏng",ARBITRAGE_STABILIZATION:"Điều chỉnh giá arbitrage giả định",REFERENCE_PRICE_LINK:"Giá tham chiếu ngoại sinh",LIQUIDATION_FLOW:"Dòng bán WETH thanh lý",EXECUTION_PRICE_IMPACT:"Tác động giá bán thanh lý"} as Record<string,string>)[relation]??relation.replaceAll("_"," ").toLowerCase();
 }
 
 function shortMoney(value: number): string {

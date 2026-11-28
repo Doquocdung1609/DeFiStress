@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "Stored compatible-run comparison, separate USDC/USD and immediate/residual labels",
+    "Monte Carlo metrics distinguish USD uncovered debt, USDC liquidated quantity and composite tail",
+    "Requested fixed extreme-case run; frames1→2 change narrative and numbers"
+  ],
+  "errors": [],
+  "frames": [
+    "Vòng thanh lý 1\nVòng 1: 2 sự kiện, $23,079 nợ được thanh lý và 15.0467 WETH bán qua pool.",
+    "Vòng thanh lý 2\nVòng 2: 1 sự kiện, $15,356 nợ được thanh lý và 10.1902 WETH bán qua pool."
+  ]
+}
