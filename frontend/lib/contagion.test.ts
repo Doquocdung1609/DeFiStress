@@ -138,8 +138,8 @@ describe("contagion graph view helpers", () => {
     expect(component).toContain("Bước phát lại");
     expect(component).toContain("Contagion Matrix");
     expect(component).toContain("Centrality");
-    expect(component).toContain("Show Future Expansion");
-    expect(component).toContain("Conceptual extension only");
+    expect(component).toContain("Mở rộng khái niệm");
+    expect(component).toContain("Chỉ là mở rộng khái niệm");
     expect(component).not.toContain("/health");
   });
 });
