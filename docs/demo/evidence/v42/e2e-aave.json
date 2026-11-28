@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "id": "E2E-01",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-02",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-03",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-04",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-05",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-06",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-07",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-08",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-09",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-10",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-25",
+      "status": "PASS"
+    }
+  ],
+  "runs": {
+    "deterministic": "f8f50bdf-e851-4ba9-b767-a5fb7d78381e",
+    "comparison": [
+      "cd729156-e12f-494e-88c9-d06304395514",
+      "af19299f-d01a-45a7-8da0-93ef1347d710",
+      "4131489b-5175-4a10-b870-424f6bc5797a"
+    ],
+    "mc": "7ce9f37e-0b29-4839-a935-7dde6e4241c6"
+  },
+  "errors": [],
+  "snapshot": "real-18843e5d109b092f268a",
+  "config": {
+    "id": "dda27f05-fb42-4362-89bc-86a865f97f84",
+    "snapshot_id": "real-18843e5d109b092f268a",
+    "config": {
+      "name": "Severe",
+      "shock_pct": -25,
+      "liquidity_haircut_pct": 60,
+      "gas_multiplier": 4,
+      "liquidator_capital_usdc": 10000000,
+      "liquidator_capacity_usdc": 2500000,
+      "liquidator_delay_steps": 0,
+      "liquidator_min_profit_usdc": 0,
+      "arbitrage_capacity_pct": 25,
+      "arbitrage_delay_steps": 0,
+      "horizon_steps": 12,
+      "timestep_seconds": 60,
+      "monte_carlo_runs": 100,
+      "seed": 20260914,
+      "volatility_pct": 2,
+      "liquidation_bonus": 1.05,
+      "ltv_override": null,
+      "liquidation_threshold_override": 0.825,
+      "liquidation_bonus_override": 1.05,
+      "max_waves": 12
+    },
+    "locked": true
+  }
+}

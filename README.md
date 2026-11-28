@@ -1,3 +1,7 @@
+## Phiên bản sản phẩm V4.2
+
+Mở trang chủ tại `http://localhost:3100/` sau khi chạy `scripts/start_demo.ps1`. Bản preview đang được kiểm tra riêng tại cổng3101/API8101; bản nộp cũ được giữ nguyên. [Hướng dẫn tiếng Việt và kịch bản demo](docs/demo/V42_RUNBOOK_VI.md) mô tả cách chọn snapshot Mainnet đã lưu, chạy Aave, Terra, mở lại và xuất kết quả. [Tiến độ và giới hạn bàn giao](docs/demo/V42_PROGRESS.md).
+
 # DeFiStress Lab
 
 DeFiStress Lab is a reproducible DeFi systemic-risk research platform with two deliberately separate case studies:

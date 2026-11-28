@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="42" failures="0" errors="0" time="0.2195098">
+    <testsuite name="lib/api.test.ts" timestamp="2026-11-28T12:27:47.757Z" hostname="Admin-PC" tests="3" failures="0" errors="0" skipped="0" time="0.0422301">
+        <testcase classname="lib/api.test.ts" name="formatters &gt; formats finite metrics" time="0.0374686">
+        </testcase>
+        <testcase classname="lib/api.test.ts" name="formatters &gt; does not render NaN" time="0.0015835">
+        </testcase>
+        <testcase classname="lib/api.test.ts" name="API validation errors &gt; names the invalid field and explains the problem" time="0.0005497">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/chartValues.test.ts" timestamp="2026-11-28T12:27:47.759Z" hostname="Admin-PC" tests="2" failures="0" errors="0" skipped="0" time="0.0073316">
+        <testcase classname="lib/chartValues.test.ts" name="financial chart values &gt; keeps missing and invalid prices as gaps" time="0.0029274">
+        </testcase>
+        <testcase classname="lib/chartValues.test.ts" name="financial chart values &gt; only admits positive finite log values without epsilon" time="0.0018108">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/contagion.test.ts" timestamp="2026-11-28T12:27:47.760Z" hostname="Admin-PC" tests="4" failures="0" errors="0" skipped="0" time="0.0443739">
+        <testcase classname="lib/contagion.test.ts" name="contagion graph view helpers &gt; keeps real and fixture evidence badges explicit" time="0.0026237">
+        </testcase>
+        <testcase classname="lib/contagion.test.ts" name="contagion graph view helpers &gt; hides agent nodes and their edges unless explicitly enabled" time="0.0023095">
+        </testcase>
+        <testcase classname="lib/contagion.test.ts" name="contagion graph view helpers &gt; describes an event-derived wave without changing scientific metrics" time="0.0355437">
+        </testcase>
+        <testcase classname="lib/contagion.test.ts" name="contagion graph view helpers &gt; ships the required playback, matrix, centrality and conceptual-boundary UI" time="0.0014837">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/product.test.ts" timestamp="2026-11-28T12:27:47.761Z" hostname="Admin-PC" tests="7" failures="0" errors="0" skipped="0" time="0.0378394">
+        <testcase classname="lib/product.test.ts" name="Product data boundaries &gt; does not cap All at HF10 and keeps HF1 out of HF&lt;1" time="0.0024">
+        </testcase>
+        <testcase classname="lib/product.test.ts" name="Product data boundaries &gt; survives malformed saved history" time="0.0016516">
+        </testcase>
+        <testcase classname="lib/product.test.ts" name="Product data boundaries &gt; requires the matching scenario snapshot and completed deterministic result" time="0.0008704">
+        </testcase>
+        <testcase classname="lib/product.test.ts" name="Product data boundaries &gt; preserves the distinct warning score units" time="0.0284009">
+        </testcase>
+        <testcase classname="lib/product.test.ts" name="Product data boundaries &gt; does not turn missing scores into zero" time="0.0004053">
+        </testcase>
+        <testcase classname="lib/product.test.ts" name="Product data boundaries &gt; calculates the explicit60% assumption with exact decimal arithmetic" time="0.0007461">
+        </testcase>
+        <testcase classname="lib/product.test.ts" name="keeps immediate liquidation impact separate from post-arbitrage residual and legacy metrics" time="0.0006105">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/snapshot-selection.test.ts" timestamp="2026-11-28T12:27:47.763Z" hostname="Admin-PC" tests="11" failures="0" errors="0" skipped="0" time="0.0118027">
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; selects the newest REAL_MAINNET when no selection is saved" time="0.0027922">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; respects a valid saved REAL_MAINNET even when a newer snapshot exists" time="0.0004812">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; respects a deliberately saved Fixture selection" time="0.0003822">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; clears the stale-selection path by choosing the newest Mainnet snapshot" time="0.0005105">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; waits for an explicit action when Mainnet is ready but no Mainnet snapshot exists" time="0.0006897">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; uses Fixture only when no Mainnet source can be created" time="0.0006407">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; keeps a stored REAL_MAINNET selection when live health later goes offline" time="0.0003783">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; uses retrieved_at as the deterministic tie-breaker" time="0.0003401">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; shows the Fixture warning only for Fixture" time="0.0006566">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; shows Mainnet evidence for real and cached Mainnet snapshots" time="0.0004559">
+        </testcase>
+        <testcase classname="lib/snapshot-selection.test.ts" name="snapshot selection &gt; persists the user&apos;s selected snapshot ID" time="0.0012265">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/terra-demo.test.ts" timestamp="2026-11-28T12:27:47.766Z" hostname="Admin-PC" tests="2" failures="0" errors="0" skipped="0" time="0.0030738">
+        <testcase classname="lib/terra-demo.test.ts" name="Terra presentation dashboard &gt; renders the historical workflow with Vietnamese interpretation limits" time="0.0015344">
+        </testcase>
+        <testcase classname="lib/terra-demo.test.ts" name="Terra presentation dashboard &gt; keeps fixture cohorts out of the historical evidence page" time="0.0003363">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/terra-hydration.test.tsx" timestamp="2026-11-28T12:27:47.766Z" hostname="Admin-PC" tests="1" failures="0" errors="0" skipped="0" time="0.0235022">
+        <testcase classname="lib/terra-hydration.test.tsx" name="does not expose an enabled warning submit button before hydration" time="0.0216485">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/terra.test.ts" timestamp="2026-11-28T12:27:47.767Z" hostname="Admin-PC" tests="2" failures="0" errors="0" skipped="0" time="0.0032849">
+        <testcase classname="lib/terra.test.ts" name="Terra scientific data labels &gt; never formats a fixture as historical evidence" time="0.0016318">
+        </testcase>
+        <testcase classname="lib/terra.test.ts" name="Terra scientific data labels &gt; uses explicit labels for partial and unavailable data" time="0.0003284">
+        </testcase>
+    </testsuite>
+    <testsuite name="lib/visualization.test.ts" timestamp="2026-11-28T12:27:47.768Z" hostname="Admin-PC" tests="10" failures="0" errors="0" skipped="0" time="0.0460712">
+        <testcase classname="lib/visualization.test.ts" name="Health Factor display &gt; preserves the under-one liquidation boundary while formatting" time="0.0029987">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="Health Factor display &gt; keeps missing and invalid factors unknown" time="0.0008148">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="Health Factor display &gt; uses the stated boundary and existing illustrative low-buffer threshold" time="0.000587">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="warning presentation &gt; shows the NORMAL label and description" time="0.000705">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="warning presentation &gt; shows the WATCH label and description" time="0.0002439">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="warning presentation &gt; shows the HIGH label and description" time="0.0002539">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="warning presentation &gt; shows the ABSTAIN label and description" time="0.000225">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="warning presentation &gt; does not turn unrecognized or absent values into NORMAL" time="0.0002866">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="financial display helpers &gt; retains cents, small values, negatives and missing values" time="0.0353667">
+        </testcase>
+        <testcase classname="lib/visualization.test.ts" name="financial display helpers &gt; shows partial fills and treats missing or zero totals as not verifiable" time="0.0007533">
+        </testcase>
+    </testsuite>
+</testsuites>

@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app.db import Repository
@@ -40,5 +41,38 @@ def test_warning_exit_lineage_and_override(tmp_path):
             ).status_code
             == 422
         )
+    finally:
+        app.dependency_overrides.clear()
+
+
+@pytest.mark.parametrize(
+    ("capacity", "price", "filled", "net", "loss"),
+    [
+        ("0", "0.8", "0", "0", "0"),
+        ("1500", "0.8", "1000", "776", "224"),
+        ("600", "1.2", "600", "698.4", "-98.4"),
+        (None, "0.8", None, None, None),
+    ],
+)
+def test_exit_capacity_boundaries(tmp_path, capacity, price, filled, net, loss):
+    repository = Repository(f"sqlite:///{tmp_path / 'boundary.db'}")
+    app.dependency_overrides[terra_repository] = lambda: repository
+    try:
+        response = TestClient(app).post(
+            "/api/v1/terra/demo/exits",
+            json={
+                "quantity_ust": "1000",
+                "warning_price_usd": "1",
+                "capacity_ust": capacity,
+                "price_usd": price,
+                "fee_percent": "1",
+                "slippage_percent": "2",
+            },
+        )
+        assert response.status_code == 201, response.text
+        result = response.json()["calculation"]
+        assert result["filled_ust"] == filled
+        assert result["net_usd"] == net
+        assert result["modeled_loss_usd"] == loss
     finally:
         app.dependency_overrides.clear()

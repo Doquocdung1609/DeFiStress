@@ -12,10 +12,10 @@ Market+portfolio/route distinction, persistent real scenario form, exact input t
 Per-screen independent loading, historical price-first layout, peg line, exact small/log price display, fit+mechanism accordion, API-derived four-threshold warning timing, synthetic presets/ABSTAIN/B3 score, stress configuration labeling, capacity presets and stored warning→exit lineage. Browser11–22 PASS; new lineage regression PASS. Exit examples: net465.6, loss134.4 at1; loss128.4 at0.99. Source contracts unchanged; additive lineage metadata only.
 
 ## Milestone3 — PRODUCT_UX_COMPLETE
-Unified persisted Aave/MC/warning/exit history; compact technical evidence; Vietnamese main journeys; preserved legacy methods routes. Laptop/desktop/mobile home checks and advanced-route checks PASS. Final responsive screen review pending.
+Unified persisted Aave/MC/warning/exit history; compact technical evidence; Vietnamese main journeys; preserved legacy methods routes. Laptop/desktop/mobile home checks and advanced-route checks PASS. 15 screen views reviewed at1366/1920; four remaining views retried sequentially after multi-browser load timeout, not marked PASS yet.
 
-## Milestone4 — PRODUCT_END_TO_END_VERIFIED (final build refresh pending one text translation)
-25 backend product tests PASS (JUnit backend-product.xml);41/41 frontend tests PASS; TypeScript and ESLint PASS. Isolated webpack production build PASS (one subsequent Vietnamese text-only replacement requires final refresh). Final browser Aave01–10/25 and Terra11–24 all PASS; distinct browsers, actual API requests/results and ZIP signature verified. Earlier QA locator failures retained separately; no fake PASS. No engine/frozen changes.
+## Milestone4 — PRODUCT_END_TO_END_VERIFIED 
+29 backend product tests PASS (JUnit backend-final.xml);42/42 frontend tests PASS; TypeScript and ESLint PASS. Final isolated webpack production build PASS after hydration/prefill repair. Final browser Aave01–10/25 and Terra11–24 all PASS; distinct browsers, actual API requests/results and ZIP signature verified. Earlier QA locator failures retained separately; no fake PASS. No engine/frozen changes.
 
-## Milestone5 — PENDING
-Video/runbook/ZIP/PR/Drive and affected submission documents. Preserve previous final until candidate QA; no completion claim.
+## Milestone5 — IN_PROGRESS
+Actual browser video complete192.584seconds, run81608d50-c83c-435c-a3c3-748b98969080; MP4 transcoded. Report remains50pages with3new screenshots;51slides preserve research content with44/45/47updated. Runbook2pages. ZIP clean-install QA, GitHub PR/CI, Drive readback and final hashes pending. Old final untouched.

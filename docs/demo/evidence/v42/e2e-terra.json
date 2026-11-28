@@ -1,0 +1,152 @@
+{
+  "cases": [
+    {
+      "id": "E2E-11",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-12",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-13",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-14",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-15",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-16",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-17",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-18",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-19",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-20",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-21",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-22",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-23",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-24",
+      "status": "PASS"
+    }
+  ],
+  "requests": [
+    "/api/v1/terra/status",
+    "/api/v1/terra/demo/historical-data",
+    "/api/v1/terra/status",
+    "/api/v1/terra/historical-fit/latest",
+    "/api/v1/terra/mechanism-check",
+    "/api/v1/terra/status",
+    "/api/v1/terra/early-warning?mode=RETROSPECTIVE",
+    "/api/v1/terra/early-warning?mode=CUTOFF_SAFE",
+    "/api/v1/terra/demo/warnings",
+    "/api/v1/terra/demo/warnings",
+    "/api/v1/terra/demo/warnings",
+    "/api/v1/terra/demo/warnings",
+    "/api/v1/terra/demo/warnings",
+    "/api/v1/terra/status",
+    "/api/v1/terra/stress-test/latest",
+    "/api/v1/terra/stress-test",
+    "/api/v1/terra/demo/warnings",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/terra/demo/exits",
+    "/api/v1/terra/demo/exits",
+    "/api/v1/terra/demo/exits",
+    "/api/v1/terra/demo/exits",
+    "/api/v1/terra/demo/exits",
+    "/api/v1/runs?limit=200",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/runs?limit=200",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/terra/demo/runs",
+    "/api/v1/terra/demo/runs/99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "/api/v1/snapshots",
+    "/api/v1/health",
+    "/api/v1/snapshots",
+    "/api/v1/health",
+    "/api/v1/terra/status"
+  ],
+  "errors": [],
+  "runs": {
+    "warning": "99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "exit": "898f316f-c46e-4adf-bd59-8b35ad5d450c"
+  },
+  "stress": {
+    "runs": 30,
+    "scenario": {
+      "withdrawal_pressure": 1.8,
+      "liquidity_capacity": 0.35,
+      "arbitrage_capacity": 0.35,
+      "confidence_sensitivity": 1.4,
+      "outside_holder_exit": 0.008,
+      "reserve_intervention": 0.05,
+      "horizon_hours": 168,
+      "initial_shock": 0.03,
+      "redemption_friction": 0.02
+    },
+    "summary": {
+      "collapse_count": 0,
+      "noncollapse_count": 30,
+      "probability_estimate": false,
+      "wording": "0 of 30 simulated runs reached the collapse condition.",
+      "minimum_ust": {
+        "p05": 0.971039210937531,
+        "median": 0.971072933514354,
+        "p95": 0.9710913403464521
+      },
+      "minimum_luna": {
+        "p05": 73.20050782525611,
+        "median": 73.23019015708323,
+        "p95": 73.26476259691087
+      },
+      "final_luna_supply": {
+        "p05": 754383095.7588722,
+        "median": 754559405.1816945,
+        "p95": 754711701.5797368
+      },
+      "max_withdrawal_stress": {
+        "p05": 19381957.86252658,
+        "median": 20389708.126790594,
+        "p95": 21363777.790923845
+      }
+    }
+  }
+}

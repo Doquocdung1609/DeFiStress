@@ -1,0 +1,140 @@
+{
+  "scope": "Product acceptance; no research rerun",
+  "frontend": "http://localhost:3101",
+  "backend": "http://localhost:8101",
+  "database": "data/runs/product-preview.sqlite",
+  "old_final_preserved": {
+    "frontend": "http://localhost:3100",
+    "backend": "http://localhost:8100"
+  },
+  "cases": [
+    {
+      "id": "E2E-01",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-02",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-03",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-04",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-05",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-06",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-07",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-08",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-09",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-10",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-11",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-12",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-13",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-14",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-15",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-16",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-17",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-18",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-19",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-20",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-21",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-22",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-23",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-24",
+      "status": "PASS"
+    },
+    {
+      "id": "E2E-25",
+      "status": "PASS"
+    }
+  ],
+  "aave_run_ids": {
+    "deterministic": "f8f50bdf-e851-4ba9-b767-a5fb7d78381e",
+    "comparison": [
+      "cd729156-e12f-494e-88c9-d06304395514",
+      "af19299f-d01a-45a7-8da0-93ef1347d710",
+      "4131489b-5175-4a10-b870-424f6bc5797a"
+    ],
+    "mc": "7ce9f37e-0b29-4839-a935-7dde6e4241c6"
+  },
+  "warning_exit_run_ids": {
+    "warning": "99e68647-2677-42a5-ad4f-74bc7d08546f",
+    "exit": "898f316f-c46e-4adf-bd59-8b35ad5d450c"
+  },
+  "errors": [],
+  "tests": {
+    "frontend-final.xml": {
+      "tests": "42",
+      "failures": "0",
+      "errors": "0"
+    },
+    "backend-final.xml": {
+      "tests": "29",
+      "failures": "0",
+      "errors": "0"
+    }
+  },
+  "files": {},
+  "post_acceptance_repair": "SSR warning controls disabled until hydrated; Exit controls wait for warning source; targeted browser replay succeeded; regression test added."
+}
