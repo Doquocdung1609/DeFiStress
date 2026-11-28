@@ -398,7 +398,7 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
             {snapshot && section === "simulator" && <Simulator onRun={execute} busy={busy} />}
             {snapshot && section === "contagion" && <ContagionGraph snapshot={snapshot} />}
             {snapshot && section === "results" && <Results run={run} />}
-            {snapshot && section === "compare" && <Compare snapshotId={snapshot.id} />}
+            {snapshot && section === "compare" && <Compare key={snapshot.id} snapshotId={snapshot.id} />}
             {snapshot && section === "validation" && <Validation snapshot={snapshot} />}
             {snapshot && section === "provenance" && <Provenance snapshot={snapshot} />}
           </section>
