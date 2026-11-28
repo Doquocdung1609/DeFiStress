@@ -29,13 +29,20 @@ export function PresentationProgress() {
   if (current < 0) return null;
   const link = (index: number) => {
     const href = steps[index][0];
-    return href === "/contagion" && run ? href + "?run=" + encodeURIComponent(run) : href;
+    if (href === "/contagion" && run) return href + "?run=" + encodeURIComponent(run);
+    const warning = href === "/terra/exit-planner" ? sessionStorage.getItem("defi-guide-warning") : null;
+    return warning ? href + "?warning_run=" + encodeURIComponent(warning) : href;
   };
   return <nav className="panel presentationProgress" aria-label="Tiến trình demo">
     <strong>Bước {current + 1}/{steps.length} · {steps[current][1]}</strong>
     <progress max={steps.length} value={current + 1} />
     {current > 0 && <Link href={link(current - 1)}>Quay lại</Link>}
     {current < steps.length - 1 && <Link href={link(current + 1)}>Tiếp tục</Link>}
-    <button onClick={() => { sessionStorage.removeItem("defi-guide"); sessionStorage.removeItem("defi-guide-run"); setEnabled(false); }}>Thoát hướng dẫn</button>
+    <button onClick={() => {
+      sessionStorage.removeItem("defi-guide");
+      sessionStorage.removeItem("defi-guide-run");
+      sessionStorage.removeItem("defi-guide-warning");
+      setEnabled(false);
+    }}>Thoát hướng dẫn</button>
   </nav>;
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ProductNavigation, WorkflowStepper } from "../ProductNavigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -213,7 +214,7 @@ export function TerraDashboard({ section }: { section: string }) {
 
             {section === "model-lab" || section === "replay" || section === "ablation" ? <div className="datasetToolbar">
               <label>
-                Advanced legacy dataset
+                Bộ dữ liệu nghiên cứu
                 <select
                   value={datasetVersion}
                   onChange={(event) => {
@@ -275,17 +276,17 @@ function DemoHistoricalData({ data }: { data: DemoData }) {
     if (range === "custom") return date >= start && date <= end;
     return true;
   });
-  return <><SectionLead title="Diễn biến khủng hoảng Terra 2022" text="Giá UST và LUNA cho thấy diễn biến mất neo. Dữ liệu thiếu được giữ thành khoảng trống; một số quan sát trước tháng 5 được mang từ tần suất thấp hơn." /><div className="eventStrip"><span>07/05 · UST dưới 0,995 USD</span><span>09/05 · UST dưới 0,95 USD</span><span>11–13/05 · nguồn cung LUNA tăng mạnh</span></div><div className="controls"><label>Khoảng thời gian<select aria-label="Historical chart range" value={range} onChange={(event) => setRange(event.target.value)}><option value="all">Toàn bộ dữ liệu</option><option value="may">Tháng 5/2022</option><option value="crisis">Tuần khủng hoảng</option><option value="custom">Tùy chọn</option></select></label>{range === "custom" && <><label>From<input aria-label="Historical start date" type="date" min="2022-03-01" max="2022-05-13" value={start} onChange={(event) => setStart(event.target.value)} /></label><label>To<input aria-label="Historical end date" type="date" min="2022-03-01" max="2022-05-13" value={end} onChange={(event) => setEnd(event.target.value)} /></label></>}<span>{filtered.length} giờ dữ liệu</span></div><div className="twoCol"><ExtendedHistoricalChart rows={filtered} field="ust_price" title="UST / USD" quality="Quan sát lịch sử; trước tháng 5 có dữ liệu mang từ tần suất thấp" /><ExtendedHistoricalChart rows={filtered} field="luna_price" title="LUNA / USD" quality="Quan sát lịch sử; trước tháng 5 có dữ liệu mang từ tần suất thấp" /></div><details className="panel"><summary>Khám phá cơ chế: Anchor, nguồn cung và bảo chứng</summary><div className="twoCol"><ExtendedHistoricalChart rows={filtered} field="luna_supply" title="Nguồn cung LUNA" quality="OBSERVED MAY 1 ONWARD" /><ExtendedHistoricalChart rows={filtered} field="anchor_total_deposits" title="Anchor deposits" quality="OBSERVED STATE" /><ExtendedHistoricalChart rows={filtered} field="anchor_withdrawal_flow" title="Anchor withdrawal events" quality="OBSERVED MAY 6 ONWARD · MISSING EARLIER" /><ExtendedHistoricalChart rows={filtered} field="backing_ratio" title="Tỷ lệ bảo chứng" quality="Suy ra từ dữ liệu từ 01/05" /></div></details></>;
+  return <><SectionLead title="Diễn biến khủng hoảng Terra 2022" text="Giá UST và LUNA cho thấy diễn biến mất neo. Dữ liệu thiếu được giữ thành khoảng trống; một số quan sát trước tháng 5 được mang từ tần suất thấp hơn." /><div className="controls"><label>Khoảng thời gian<select aria-label="Historical chart range" value={range} onChange={(event) => setRange(event.target.value)}><option value="all">Toàn bộ dữ liệu</option><option value="may">Tháng 5/2022</option><option value="crisis">Tuần khủng hoảng</option><option value="custom">Tùy chọn</option></select></label>{range === "custom" && <><label>Từ ngày<input aria-label="Historical start date" type="date" min="2022-03-01" max="2022-05-13" value={start} onChange={(event) => setStart(event.target.value)} /></label><label>Đến ngày<input aria-label="Historical end date" type="date" min="2022-03-01" max="2022-05-13" value={end} onChange={(event) => setEnd(event.target.value)} /></label></>}<span>{filtered.length} giờ dữ liệu</span></div><div className="twoCol"><ExtendedHistoricalChart rows={filtered} field="ust_price" title="UST / USD" quality="Quan sát lịch sử; trước tháng 5 có dữ liệu mang từ tần suất thấp" /><ExtendedHistoricalChart rows={filtered} field="luna_price" title="LUNA / USD" quality="Quan sát lịch sử; trước tháng 5 có dữ liệu mang từ tần suất thấp" /></div><details className="panel"><summary>Khám phá cơ chế: Anchor, nguồn cung và bảo chứng</summary><div className="twoCol"><ExtendedHistoricalChart rows={filtered} field="luna_supply" title="Nguồn cung LUNA" quality="Quan sát từ 01/05" /><ExtendedHistoricalChart rows={filtered} field="anchor_total_deposits" title="Tổng tiền gửi Anchor" quality="Trạng thái quan sát" /><ExtendedHistoricalChart rows={filtered} field="anchor_withdrawal_flow" title="Dòng rút vốn Anchor" quality="Quan sát từ 06/05, thiếu dữ liệu trước đó" /><ExtendedHistoricalChart rows={filtered} field="backing_ratio" title="Tỷ lệ bảo chứng" quality="Suy ra từ dữ liệu từ 01/05" /></div></details></>;
 }
 
 function HistoricalFitScreen({ fit, busy, onRun }: { fit: TerraHistoricalFit | null; busy: boolean; onRun: () => Promise<void> }) {
-  if (!fit) return <Empty title="Historical Fit is not built" text="Run the bounded deterministic calibration against the known crisis." action="Build Historical Fit" busy={busy} onRun={onRun} />;
+  if (!fit) return <Empty title="Chưa có kết quả tái dựng" text="Tạo kết quả hiệu chỉnh tất định trên sự kiện đã biết." action="Tái tạo bản tái dựng" busy={busy} onRun={onRun} />;
   return <><SectionLead title="Tái dựng diễn biến đã biết" text="Mô hình được hiệu chỉnh trên sự kiện đã biết. Kết quả đo khả năng tái dựng trong mẫu, không thể hiện năng lực dự báo." /><div className="actionRow"><button className="primary" disabled={busy} onClick={() => void onRun()}>{busy ? "Đang hiệu chỉnh…" : "Tái tạo bản tái dựng"}</button><span className="modeBadge partial">Tái dựng trong mẫu</span></div><div className="metricGrid"><Metric label="UST RMSE" value={fit.metrics.ust_price.rmse.toFixed(4)} /><Metric label="Tương quan UST" value={fit.metrics.ust_price.correlation.toFixed(3)} /><Metric label="LUNA log-RMSE" value={fit.metrics.luna_price.log_rmse.toFixed(3)} /><Metric label="Sai số nguồn cung cuối kỳ" value={`${(fit.metrics.luna_supply.final_relative_error * 100).toFixed(2)}%`} /></div><div className="twoCol"><FitComparisonChart fit={fit} field="ust_price" title="Giá UST (USD)" /><FitComparisonChart fit={fit} field="luna_price" title="Giá LUNA (USD)" logarithmic /><FitComparisonChart fit={fit} field="luna_supply" title="Nguồn cung LUNA" logarithmic /></div><details className="panel"><summary>Tham số và phương pháp hiệu chỉnh</summary><header><div><p className="eyebrow">Chi tiết hiệu chỉnh</p><h3>Tham số và giới hạn hiệu chỉnh</h3></div></header><div className="parameterGrid">{Object.entries(fit.parameters).map(([name, value]) => <div key={name}><span>{name.replaceAll("_", " ")}</span><strong>{value.toPrecision(4)}</strong><small>{fit.bounds[name]?.join(" → ")}</small></div>)}</div><p className="researchWarning">Hàm mục tiêu: {fit.objective.formula}. Giá và nguồn cung quan sát tương lai không được dùng làm trạng thái mô phỏng kế tiếp.</p></details></>;
 }
 
 function EarlyWarningScreen({ warning, mode, busy, onMode }: { warning: TerraEarlyWarning | null; mode: "RETROSPECTIVE" | "CUTOFF_SAFE"; busy: boolean; onMode: (mode: "RETROSPECTIVE" | "CUTOFF_SAFE") => Promise<void> }) {
   if (!warning) return <div className="loading"><span />Đang tải timeline cảnh báo…</div>;
-  return <><SectionLead title="Cảnh báo xuất hiện trước hay sau mất neo?" text="Điểm cảnh báo theo giờ chỉ tổng hợp các thành phần có dữ liệu. Hồi cứu và Cutoff-Safe có phạm vi thông tin khác nhau; kết quả không được coi là dự báo thành công." /><div className="presetRow" role="group" aria-label="Early-warning mode"><button className={mode === "RETROSPECTIVE" ? "selected" : ""} disabled={busy} onClick={() => void onMode("RETROSPECTIVE")}>Hồi cứu</button><button className={mode === "CUTOFF_SAFE" ? "selected" : ""} disabled={busy} onClick={() => void onMode("CUTOFF_SAFE")}>Cutoff-Safe</button></div><EarlyWarningTimeline warning={warning} /><section className="panel"><h3>Các mốc mất neo</h3><div className="tableWrap"><table><thead><tr><th>Mốc UST</th><th>Thời điểm (UTC)</th><th>Cảnh báo cao</th><th>Cảnh báo khủng hoảng</th></tr></thead><tbody>{[["ust_below_0_995","0,995 USD"],["ust_below_0_99","0,99 USD"],["ust_below_0_95","0,95 USD"],["ust_below_0_9","0,90 USD"]].map(([key,label])=><tr key={key}><td>{label}</td><td>{warning.event_markers[key]??"Không có mốc"}</td>{["high","crisis"].map(level=>{const hours=warning.lead_times[key]?.[level]?.lead_time_hours;return <td key={level}>{hours==null?"Không phát hiện":hours>=0?`Sớm ${hours.toFixed(1)} giờ`:`Muộn ${Math.abs(hours).toFixed(1)} giờ`}</td>;})}</tr>)}</tbody></table></div></section><p>Đọc riêng thời điểm mất neo và thời điểm cảnh báo. Cảnh báo đến muộn hoặc không xuất hiện vẫn là kết quả cần giữ; chế độ hồi cứu dùng thông tin đã biết của sự kiện.</p><details className="panel"><summary>Thành phần, trọng số và kiểm tra thông tin tương lai</summary><p>{warning.interpretation}</p><p>Kiểm tra thời điểm: {warning.leakage_audit.checked_timestamps}; vi phạm: {warning.leakage_audit.violations}.</p><div className="parameterGrid">{Object.entries(warning.weights).map(([name,value])=><div key={name}><span>{name.replaceAll("_"," ")}</span><strong>{(value*100).toFixed(0)}%</strong></div>)}</div></details></>;
+  return <><SectionLead title="Cảnh báo xuất hiện trước hay sau mất neo?" text="Điểm cảnh báo theo giờ chỉ tổng hợp các thành phần có dữ liệu. Hồi cứu và Cutoff-Safe có phạm vi thông tin khác nhau; kết quả không được coi là dự báo thành công." /><div className="presetRow" role="group" aria-label="Chế độ kiểm tra cảnh báo"><button className={mode === "RETROSPECTIVE" ? "selected" : ""} disabled={busy} onClick={() => void onMode("RETROSPECTIVE")}>Hồi cứu</button><button className={mode === "CUTOFF_SAFE" ? "selected" : ""} disabled={busy} onClick={() => void onMode("CUTOFF_SAFE")}>Cutoff-Safe</button></div><EarlyWarningTimeline warning={warning} /><section className="panel"><h3>Các mốc mất neo</h3><div className="tableWrap"><table><thead><tr><th>Mốc UST</th><th>Thời điểm (UTC)</th><th>Cảnh báo cao</th><th>Cảnh báo khủng hoảng</th></tr></thead><tbody>{[["ust_below_0_995","0,995 USD"],["ust_below_0_99","0,99 USD"],["ust_below_0_95","0,95 USD"],["ust_below_0_9","0,90 USD"]].map(([key,label])=><tr key={key}><td>{label}</td><td>{warning.event_markers[key]??"Không có mốc"}</td>{["high","crisis"].map(level=>{const hours=warning.lead_times[key]?.[level]?.lead_time_hours;return <td key={level}>{hours==null?"Không phát hiện":hours>=0?`Sớm ${hours.toFixed(1)} giờ`:`Muộn ${Math.abs(hours).toFixed(1)} giờ`}</td>;})}</tr>)}</tbody></table></div></section><p>Đọc riêng thời điểm mất neo và thời điểm cảnh báo. Cảnh báo đến muộn hoặc không xuất hiện vẫn là kết quả cần giữ; chế độ hồi cứu dùng thông tin đã biết của sự kiện.</p><details className="panel"><summary>Thành phần, trọng số và kiểm tra thông tin tương lai</summary><p>{warning.interpretation}</p><p>Kiểm tra thời điểm: {warning.leakage_audit.checked_timestamps}; vi phạm: {warning.leakage_audit.violations}.</p><div className="parameterGrid">{Object.entries(warning.weights).map(([name,value])=><div key={name}><span>{name.replaceAll("_"," ")}</span><strong>{(value*100).toFixed(0)}%</strong></div>)}</div></details></>;
 }
 
 function StressTestScreen({ result, form, setForm, busy, onRun }: { result: TerraStressResult | null; form: typeof defaultStress; setForm: (value: typeof defaultStress) => void; busy: boolean; onRun: (runs: number) => Promise<void> }) {
@@ -293,22 +294,96 @@ function StressTestScreen({ result, form, setForm, busy, onRun }: { result: Terr
   const field=([name,label,min,max,step]:typeof controls[number])=><label className="formField" key={name}>{label}<input aria-label={label} type="number" min={min} max={max} step={step} value={form[name]} onChange={e=>setForm({...form,[name]:Number(e.target.value)})}/></label>;
   const dirty=!!result&&Object.entries(result.scenario).some(([key,value])=>key in form&&key!=="runs"&&form[key as keyof typeof form]!==value);
   const valid=controls.every(([key,,min,max])=>Number.isFinite(form[key])&&form[key]>=min&&form[key]<=max);
-  return <><SectionLead title="Nếu điều kiện xấu hơn, diễn biến thay đổi thế nào?" text="Trạng thái khởi đầu lấy từ dữ liệu Terra. Các tham số dưới đây là giả định phản thực; số lần sụp đổ trong mẫu không phải xác suất khủng hoảng thực tế."/><section className="panel"><div className="presetRow">{(["BASELINE","ADVERSE","SEVERE"] as const).map((name,i)=><button key={name} disabled={busy||!result?.preset_definitions[name]} onClick={()=>setForm({...defaultStress,...result!.preset_definitions[name]})}>{["Cơ sở","Bất lợi","Nghiêm trọng"][i]}</button>)}</div><div className="formGrid">{controls.slice(0,3).map(field)}</div><details><summary>Tham số nâng cao</summary><div className="formGrid">{controls.slice(3).map(field)}</div></details><div className="actionRow"><button disabled={busy||!valid} onClick={()=>void onRun(1)}>Chạy một lượt</button><button className="primary" disabled={busy||!valid} onClick={()=>void onRun(30)}>{busy?"Đang mô phỏng…":"Chạy 30 lượt demo"}</button></div></section>{result&&<><p role="status">{dirty?"Cấu hình đã thay đổi. Kết quả dưới đây thuộc cấu hình đã chạy trước; nhấn Chạy để cập nhật.":"Kết quả của cấu hình đã chạy."}</p><details className="panel"><summary>Xem cấu hình của kết quả này</summary><dl className="definition">{controls.map(([key,label])=><div key={key}><dt>{label}</dt><dd>{result.scenario[key]??"—"}</dd></div>)}</dl></details><div className="metricGrid"><Metric label="Trạng thái khởi đầu" value={result.initial_state_timestamp.slice(0,16).replace("T"," ")}/><Metric label="Số lượt mô phỏng" value={String(result.runs)}/><Metric label="Số lượt sụp đổ" value={`${result.summary.collapse_count} / ${result.runs}`}/><Metric label="Trung vị giá UST thấp nhất" value={`$${result.summary.minimum_ust.median.toPrecision(4)}`}/><Metric label="Trung vị giá LUNA thấp nhất" value={`$${result.summary.minimum_luna.median.toPrecision(4)}`}/><Metric label="Trung vị nguồn cung LUNA cuối kỳ" value={new Intl.NumberFormat("vi-VN",{notation:"compact"}).format(result.summary.final_luna_supply.median)}/></div><StressFanChart result={result}/><details className="panel"><summary>Chi tiết cơ chế chuyển đổi phản thực</summary><p>{result.counterfactual_conversion.claim_boundary}</p><code>{result.counterfactual_conversion.formula}</code></details></>}</>;
+  const presetNames = { BASELINE: "Cơ sở", ADVERSE: "Bất lợi", SEVERE: "Nghiêm trọng" } as const;
+  const presetKeys = ["BASELINE", "ADVERSE", "SEVERE"] as const;
+  return <>
+    <SectionLead title="Nếu điều kiện xấu hơn thì sao?" text="Điều chỉnh áp lực rút vốn, thanh khoản và khả năng điều chỉnh giá." />
+    <div className="twoCol stressLayout">
+      <section className="panel">
+        <h3>Thiết lập giả định</h3>
+        <div className="presetRow">
+          {presetKeys.map(name => <button key={name} disabled={busy || !result?.preset_definitions[name]}
+            onClick={() => { if (result) setForm({ ...defaultStress, ...result.preset_definitions[name] }); }}>
+            {presetNames[name]}
+          </button>)}
+        </div>
+        {controls.slice(0, 3).map(([key, label, min, max, step]) => <label className="stressField" key={key}>
+          <strong>{label}</strong><output>{formatMetric(form[key])}</output>
+          <input type="range" min={min} max={max} step={step} disabled={busy} value={form[key]} onChange={event => setForm({ ...form, [key]: Number(event.target.value) })} />
+        </label>)}
+        <details><summary>Tham số nâng cao</summary><div className="formGrid">{controls.slice(3).map(field)}</div></details>
+        <div className="actionRow">
+          <button disabled={busy || !valid} onClick={() => void onRun(1)}>Chạy một lượt</button>
+          <button className="primary" disabled={busy || !valid} onClick={() => void onRun(30)}>{busy ? "Đang mô phỏng…" : "Chạy 30 lượt demo"}</button>
+        </div>
+      </section>
+      <section className="panel">
+        <h3>Kết quả theo cấu hình đã chạy</h3>
+        {result ? <>
+          <p role="status">{dirty ? "Cấu hình đã thay đổi. Kết quả dưới đây thuộc cấu hình đã chạy trước; nhấn Chạy để cập nhật." : "Kết quả của cấu hình đã chạy."}</p>
+          <div className="metricGrid">
+            <Metric label="Số lượt sụp đổ" value={`${result.summary.collapse_count} / ${result.runs}`} />
+            <Metric label="UST thấp nhất (trung vị)" value={`${formatMetric(result.summary.minimum_ust.median)} USD`} />
+            <Metric label="LUNA thấp nhất (trung vị)" value={`${formatMetric(result.summary.minimum_luna.median)} USD`} />
+            <Metric label="Nguồn cung LUNA cuối kỳ (trung vị)" value={new Intl.NumberFormat("vi-VN", { notation: "compact" }).format(result.summary.final_luna_supply.median)} />
+          </div>
+          <p>Số lượt mô phỏng: {result.runs} · Mốc bắt đầu: {result.initial_state_timestamp.slice(0, 16).replace("T", " ")} UTC</p>
+        </> : <p>Chạy mô phỏng để xem kết quả theo giả định đã chọn.</p>}
+      </section>
+    </div>
+    {result && <>
+      <StressFanChart result={result} />
+      <p className="noticeBanner">Tỷ lệ sụp đổ trong mẫu phụ thuộc cấu hình và không phải xác suất khủng hoảng thực tế.</p>
+      <details className="panel">
+        <summary>Cấu hình của kết quả và cơ chế chuyển đổi</summary>
+        <dl className="definition">{controls.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{result.scenario[key] ?? "—"}</dd></div>)}</dl>
+        <p>{result.counterfactual_conversion.claim_boundary}</p><code>{result.counterfactual_conversion.formula}</code>
+      </details>
+    </>}
+  </>;
 }
 
 function ModelComparisonScreen({ fit }: { fit: TerraHistoricalFit | null }) {
-  return <><SectionLead title="What does each model result establish?" text="The dashboard does not auto-declare a winner. Each layer answers a different research question and carries a different evidence standard." /><section className="panel"><div className="tableWrap"><table><thead><tr><th>Model layer</th><th>Evaluation role</th><th>Main result</th><th>Claim boundary</th></tr></thead><tbody><tr><td>Strict OOS V2</td><td>Frozen pre-crisis replay</td><td>Preserved negative early-warning evidence</td><td>Does not forecast the historical collapse</td></tr><tr><td>Conditional V4</td><td>Post-trigger mechanism replay</td><td>High directional co-movement; misses severity</td><td>Not a prediction</td></tr><tr><td>Historical Fit</td><td>Full-event calibration</td><td>{fit ? `UST RMSE ${fit.metrics.ust_price.rmse.toFixed(4)}` : "Loading…"}</td><td>In-sample reconstruction</td></tr><tr><td>Stress Test</td><td>Counterfactual scenarios</td><td>Assumption-dependent path distribution</td><td>Collapse count is not probability</td></tr></tbody></table></div></section></>;
+  return <><SectionLead title="Đọc kết quả theo mục đích kiểm chứng" text="Các mô hình trả lời những câu hỏi khác nhau về tái dựng, cảnh báo và kịch bản giả định." /><section className="panel"><div className="tableWrap"><table><thead><tr><th>Mô hình</th><th>Mục đích đánh giá</th><th>Kết quả</th><th>Phạm vi kết luận</th></tr></thead><tbody><tr><td>Strict OOS V2</td><td>Phát lại ngoài mẫu tiền khủng hoảng</td><td>Kết quả cảnh báo âm</td><td>Chưa xác lập khả năng dự báo sụp đổ</td></tr><tr><td>Conditional V4</td><td>Phát lại cơ chế sau ngưỡng kích hoạt</td><td>Bắt được chiều biến động, sai mức độ</td><td>Đánh giá cơ chế</td></tr><tr><td>Historical Fit</td><td>Hiệu chỉnh trên toàn bộ sự kiện</td><td>{fit ? `UST RMSE ${fit.metrics.ust_price.rmse.toFixed(4)}` : "Loading…"}</td><td>Tái dựng trong mẫu</td></tr><tr><td>Stress Test</td><td>Kịch bản phản thực</td><td>Phân bố phụ thuộc giả định</td><td>Số lượt sụp đổ trong mẫu mô phỏng</td></tr></tbody></table></div></section></>;
 }
 
 function MechanismCheckScreen({ result }: { result: TerraMechanismCheck | null }) {
-  if (!result) return <div className="loading"><span />Loading audited swap evidence…</div>;
+  if (!result) return <div className="loading"><span />Đang tải bằng chứng giao dịch swap…</div>;
   const direct = result.direct_event_output_gross_mint;
   const old = result.old_offchain_approximation;
-  return <><SectionLead title="Đối chiếu cơ chế phát hành LUNA" text="Terra Core đốt UST đầu vào và phát hành LUNA bằng đầu ra cộng phí. Phép đối chiếu kiểm tra định danh kế toán, không xác lập nguyên nhân biến động giá." /><div className="metricGrid"><Metric label="Giao dịch swap đã đối chiếu" value={result.raw_swap_rows.toLocaleString()} /><Metric label="Khoảng đối chiếu" value={`${result.validation_window.start.slice(0, 10)} → ${result.validation_window.end.slice(0, 10)}`} detail={`${result.validation_window.aligned_hours} aligned hours`} /><Metric label="Định danh tổng phát hành" value={result.gross_mint_identity} /><Metric label="Tương quan đầu ra sự kiện" value={direct.hourly_correlation.toFixed(6)} /><Metric label="Sai số lũy kế đầu ra trực tiếp" value={`${(direct.final_cumulative_relative_error * 100).toFixed(2)}%`} /></div><section className="panel"><div className="comparisonCallout"><div><span>Xấp xỉ ngoài chuỗi trước đây</span><strong>{(old.final_cumulative_relative_error * 100).toFixed(2)}% sai số lũy kế</strong></div><b>→</b><div><span>Đầu ra trực tiếp từ sự kiện</span><strong>{(direct.final_cumulative_relative_error * 100).toFixed(2)}% sai số lũy kế</strong></div></div><p className="researchWarning">Đầu ra sự kiện hỗ trợ phép đối chiếu tổng phát hành. Tương quan với thay đổi nguồn cung ròng không chứng minh việc phát hành là nguyên nhân duy nhất của biến động giá.</p></section></>;
+  return <><SectionLead title="Đối chiếu cơ chế phát hành LUNA" text="Terra Core đốt UST đầu vào và phát hành LUNA bằng đầu ra cộng phí. Phép đối chiếu kiểm tra định danh kế toán, không xác lập nguyên nhân biến động giá." /><div className="metricGrid"><Metric label="Giao dịch swap đã đối chiếu" value={result.raw_swap_rows.toLocaleString("vi-VN")} /><Metric label="Khoảng đối chiếu" value={`${result.validation_window.start.slice(0, 10)} → ${result.validation_window.end.slice(0, 10)}`} detail={`${result.validation_window.aligned_hours} giờ đối chiếu`} /><Metric label="Định danh tổng phát hành" value={result.gross_mint_identity} /><Metric label="Tương quan đầu ra sự kiện" value={direct.hourly_correlation.toFixed(6)} /><Metric label="Sai số lũy kế đầu ra trực tiếp" value={`${(direct.final_cumulative_relative_error * 100).toFixed(2)}%`} /></div><section className="panel"><div className="comparisonCallout"><div><span>Xấp xỉ ngoài chuỗi trước đây</span><strong>{(old.final_cumulative_relative_error * 100).toFixed(2)}% sai số lũy kế</strong></div><b>→</b><div><span>Đầu ra trực tiếp từ sự kiện</span><strong>{(direct.final_cumulative_relative_error * 100).toFixed(2)}% sai số lũy kế</strong></div></div><p className="researchWarning">Đầu ra sự kiện hỗ trợ phép đối chiếu tổng phát hành. Tương quan với thay đổi nguồn cung ròng không chứng minh việc phát hành là nguyên nhân duy nhất của biến động giá.</p></section></>;
 }
 
 function DataSourcesScreen({ data, sources }: { data: DemoData; sources: Status["historical_sources"] }) {
-  return <><SectionLead title="Where does the evidence come from?" text="Observed, derived, proxy and unavailable channels remain visibly separate. Unavailable sources are limitations, not application failures." /><section className="panel"><header><div><p className="eyebrow">EXTENDED DATASET</p><h3>{data.dataset.dataset_version}</h3></div><span className="modeBadge partial">{data.dataset.status}</span></header><div className="sourceGrid">{Object.entries(data.dataset.quality_classes).map(([name, quality]) => <div className="sourceCard" key={name}><span className="modeBadge configured">{quality}</span><strong>{name.replaceAll("_", " ")}</strong></div>)}</div></section><section className="panel"><header><div><p className="eyebrow">UNAVAILABLE / SECONDARY CHANNELS</p><h3>Kept outside the primary historical fit</h3></div></header>{sources.slice(1).map((source) => <div className="quality" key={source.source}><strong>{source.status} · {source.source}</strong>{source.reason}</div>)}<div className="quality"><strong>UNAVAILABLE · Terra DEX depth</strong>No audited historical liquidity/depth series is available; stress controls are scenario assumptions.</div><div className="quality"><strong>UNAVAILABLE · LFG peg-defense flow</strong>Available reserve transfers do not identify actual peg-defense intervention.</div></section><section className="panel"><header><div><p className="eyebrow">QUARANTINED</p><h3>Legacy duplicate mappings excluded</h3></div></header><div className="runChips">{data.dataset.quarantined_variables.map((name) => <span key={name}>{name}</span>)}</div></section></>;
+  const fields: Record<string, string> = {
+    ust_price: "Giá UST", luna_price: "Giá LUNA", luna_supply: "Nguồn cung LUNA",
+    anchor_total_deposits: "Tổng tiền gửi Anchor", anchor_withdrawal_flow: "Dòng rút vốn Anchor",
+    backing_ratio: "Tỷ lệ bảo chứng", native_redemption: "Chuyển đổi UST",
+  };
+  return <>
+    <SectionLead title="Nguồn và chất lượng chuỗi thời gian" text="Các trường quan sát, suy ra và chưa khả dụng có phạm vi sử dụng riêng." />
+    <div className="twoCol">
+      <section className="panel">
+        <h3>Chuỗi thời gian Terra</h3>
+        <div className="tableWrap"><table><thead><tr><th>Chỉ tiêu</th><th>Chất lượng dữ liệu</th></tr></thead><tbody>
+          {Object.entries(data.dataset.quality_classes).map(([name, quality]) => <tr key={name}><td>{fields[name] ?? name.replaceAll("_", " ")}</td><td>{quality}</td></tr>)}
+        </tbody></table></div>
+        <details><summary>Định danh bộ dữ liệu và các trường bị cách ly</summary>
+          <p>{data.dataset.dataset_version} · {data.dataset.status}</p>
+          <ul>{data.dataset.quarantined_variables.map(name => <li key={name}>{name}</li>)}</ul>
+        </details>
+      </section>
+      <section className="panel">
+        <h3>Kênh chưa có dữ liệu trực tiếp</h3>
+        <div className="sourceCard"><strong>Độ sâu DEX</strong><p>Stress Test dùng giả định thanh khoản. Chưa có chuỗi độ sâu DEX được kiểm toán cho giai đoạn này.</p></div>
+        <div className="sourceCard"><strong>Can thiệp LFG</strong><p>Các giao dịch chuyển dự trữ chưa xác định được dòng can thiệp giữ neo.</p></div>
+        <details><summary>Trạng thái các nguồn bổ sung</summary>
+          {sources.map(source => <div className="quality" key={source.source}><strong>{source.source} · {source.status === "UNAVAILABLE" ? "Chưa khả dụng" : source.status}</strong>{source.reason}</div>)}
+        </details>
+      </section>
+    </div>
+    <p className="noticeBanner">{data.dataset.row_count.toLocaleString("vi-VN")} mốc giờ. Khoảng trống được giữ trong chuỗi dữ liệu.</p>
+  </>;
 }
 
 function Overview({ manifest, latest, sources }: { manifest: TerraManifest; latest?: TerraObservation; sources: Status["historical_sources"] }) {
@@ -329,21 +404,46 @@ function ModelLab(props: { model: string; setModel: (value: string) => void; see
 }
 
 function ReplayScreen({ replay, busy, onRun }: { replay: TerraReplay | null; busy: boolean; onRun: () => Promise<void> }) {
-  if (!replay) return <Empty title="No replay yet" text="Run the default cutoff-safe ABM preset, then reveal ground truth and validation metrics." action="Run historical replay" busy={busy} onRun={onRun} />;
+  if (!replay) return <Empty title="Chưa phát lại cấu hình" text="Chạy cấu hình ABM hiện hành để mở chuỗi đối chiếu và chỉ tiêu." action="Phát lại lịch sử" busy={busy} onRun={onRun} />;
   return <><RunSummary replay={replay} /><div className="twoCol"><ReplayChart replay={replay} field="ust_price" title="Actual vs simulated UST" /><ReplayChart replay={replay} field="luna_price" title="Actual vs simulated LUNA" /><ReplayChart replay={replay} field="luna_supply" title="Nguồn cung LUNA" /><ReplayChart replay={replay} field="anchor_withdrawal_flow" title="Anchor withdrawals" /><ReplayChart replay={replay} field="backing_ratio" title="Backing ratio" /></div><a className="download" href={`${API_URL}/api/v1/terra/export/${replay.id}`}>Download reproducible experiment ZIP</a></>;
 }
 
 function BenchmarkScreen({ benchmark, busy, onRun }: { benchmark: TerraBenchmark | null; busy: boolean; onRun: () => Promise<void> }) {
-  return <><SectionLead title="Model Benchmark" text="Models share one cutoff and ground truth. Metrics are neutral; no composite score or automatic winner is used." /><button className="primary" disabled={busy} onClick={() => void onRun()}>{busy ? "Running four models…" : "Run all four model families"}</button>{benchmark ? <section className="panel benchmarkPanel"><div className="tableWrap"><table><thead><tr><th>Model</th><th>UST RMSE</th><th>LUNA RMSE</th><th>Supply error</th><th>Withdrawal RMSE</th><th>Depeg timing</th><th>Death spiral timing</th><th>Runtime</th></tr></thead><tbody>{benchmark.benchmark_results.map((row) => <tr key={String(row.model)}><td><strong>{String(row.model)}</strong></td><td>{formatMetric(row.RMSE_UST)}</td><td>{formatMetric(row.RMSE_LUNA)}</td><td>{formatMetric(row.supply_error)}</td><td>{formatMetric(row.withdrawal_error)}</td><td>{formatHours(row.depeg_timing_error)}</td><td>{formatHours(row.death_spiral_timing_error)}</td><td>{formatMetric(row.runtime_seconds)}s</td></tr>)}</tbody></table></div><p className="researchWarning">{benchmark.interpretation}</p></section> : null}</>;
+  return <><SectionLead title="Đối chuẩn bốn họ mô hình" text="Các mô hình dùng cùng mốc chốt thông tin và dữ liệu đối chiếu. Đọc từng chỉ tiêu riêng." /><section className="panel"><button className="primary" disabled={busy} onClick={() => void onRun()}>{busy ? "Đang đối chuẩn…" : "Chạy bốn họ mô hình"}</button>{!benchmark && <p>Kết quả sẽ hiển thị sau khi chạy.</p>}</section>{benchmark ? <section className="panel benchmarkPanel"><div className="tableWrap"><table><thead><tr><th>Model</th><th>UST RMSE</th><th>LUNA RMSE</th><th>Supply error</th><th>Withdrawal RMSE</th><th>Depeg timing</th><th>Death spiral timing</th><th>Runtime</th></tr></thead><tbody>{benchmark.benchmark_results.map((row) => <tr key={String(row.model)}><td><strong>{String(row.model)}</strong></td><td>{formatMetric(row.RMSE_UST)}</td><td>{formatMetric(row.RMSE_LUNA)}</td><td>{formatMetric(row.supply_error)}</td><td>{formatMetric(row.withdrawal_error)}</td><td>{formatHours(row.depeg_timing_error)}</td><td>{formatHours(row.death_spiral_timing_error)}</td><td>{formatMetric(row.runtime_seconds)}s</td></tr>)}</tbody></table></div><p className="researchWarning">{benchmark.interpretation}</p></section> : null}</>;
 }
 
 function AblationScreen({ experiment, busy, onRun }: { experiment: ExperimentResult | null; busy: boolean; onRun: () => Promise<void> }) {
-  return <><SectionLead title="Ablation Study" text="Remove one mechanism at a time while holding the dataset, cutoff, seed, and validation definitions fixed." /><button className="primary" disabled={busy} onClick={() => void onRun()}>{busy ? "Running variants…" : "Run six ABM variants"}</button>{experiment?.ablation_results ? <section className="panel"><div className="tableWrap"><table><thead><tr><th>Variant</th><th>UST RMSE</th><th>Withdrawal RMSE</th><th>Death spiral timing</th></tr></thead><tbody>{experiment.ablation_results.map((row) => <tr key={row.variant}><td>{row.variant}</td><td>{formatMetric(row.metrics.RMSE_UST)}</td><td>{formatMetric(row.metrics.RMSE_WITHDRAWAL)}</td><td>{formatHours(row.metrics.death_spiral_timing_error_hours)}</td></tr>)}</tbody></table></div></section> : null}</>;
+  const rows = experiment?.ablation_results ?? [];
+  return <>
+    <div className="twoCol">
+      <section className="panel">
+        <h3>Sai số UST theo biến thể</h3>
+        {rows.length ? <div className="chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={rows}>
+          <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="variant" hide />
+          <YAxis tickFormatter={formatMetric} /><Tooltip formatter={formatMetric} />
+          <Bar dataKey="metrics.RMSE_UST" name="RMSE UST" fill="#0d9488" radius={[5, 5, 0, 0]} />
+        </BarChart></ResponsiveContainer></div> : <p>Chạy các biến thể để so sánh sai số trên cùng cấu hình.</p>}
+      </section>
+      <section className="panel">
+        <h3>Thiết lập đối chứng</h3>
+        <p>Các biến thể dùng cùng bộ dữ liệu, thời điểm chốt thông tin và seed. Mỗi biến thể bỏ một cơ chế của mô hình.</p>
+        <button className="primary" disabled={busy} onClick={() => void onRun()}>{busy ? "Đang chạy…" : "Chạy sáu biến thể"}</button>
+      </section>
+    </div>
+    {rows.length > 0 && <section className="panel">
+      <h3>Bảng đối chiếu biến thể</h3>
+      <div className="tableWrap"><table>
+        <thead><tr><th>Biến thể</th><th>RMSE UST</th><th>RMSE rút vốn</th><th>Chênh lệch thời điểm vòng xoáy</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.variant}><td>{row.variant}</td><td>{formatMetric(row.metrics.RMSE_UST)}</td>
+          <td>{formatMetric(row.metrics.RMSE_WITHDRAWAL)}</td><td>{formatHours(row.metrics.death_spiral_timing_error_hours)}</td></tr>)}</tbody>
+      </table></div>
+    </section>}
+  </>;
 }
 
 function CounterfactualScreen({ experiment, busy, onRun }: { experiment: ExperimentResult | null; busy: boolean; onRun: () => Promise<void> }) {
   const counterfactual = experiment?.counterfactual_replay;
-  return <><SectionLead title="Counterfactual" text="What if large holders reacted six hours later and liquidity impact were lower? This changes assumptions, never historical ground truth." /><section className="panel counterfactualCallout"><p className="eyebrow">WHAT-IF CONTROLS</p><h3>Reaction delay +6h · price impact 0.18</h3><p>Historical replay is preserved beside the altered simulation.</p><button className="primary" disabled={busy} onClick={() => void onRun()}>{busy ? "Running…" : "Run counterfactual"}</button></section>{experiment?.label ? <div className="fixtureBanner"><strong>COUNTERFACTUAL</strong>{experiment.label}</div> : null}{counterfactual ? <div className="twoCol"><ReplayChart replay={counterfactual} field="ust_price" title="Counterfactual UST vs ground truth" /><ReplayChart replay={counterfactual} field="luna_supply" title="Counterfactual Nguồn cung LUNA" /></div> : null}</>;
+  return <><SectionLead title="Thay đổi giả định phản thực" text="So sánh diễn biến khi nhóm nắm giữ lớn phản ứng chậm hơn và tác động thanh khoản giảm." /><section className="panel counterfactualCallout"><p className="eyebrow">Giả định của kịch bản</p><h3>Độ trễ 6 giờ · hệ số tác động giá 0,18</h3><p>Đường mô phỏng được đặt cạnh chuỗi quan sát lịch sử.</p><button className="primary" disabled={busy} onClick={() => void onRun()}>{busy ? "Đang mô phỏng…" : "Chạy kịch bản phản thực"}</button></section>{experiment?.label ? <div className="fixtureBanner"><strong>COUNTERFACTUAL</strong>{experiment.label}</div> : null}{counterfactual ? <div className="twoCol"><ReplayChart replay={counterfactual} field="ust_price" title="Counterfactual UST vs ground truth" /><ReplayChart replay={counterfactual} field="luna_supply" title="Counterfactual Nguồn cung LUNA" /></div> : null}</>;
 }
 
 function Provenance({ manifest, sources }: { manifest: TerraManifest; sources: Status["historical_sources"] }) {
@@ -357,8 +457,8 @@ function RunSummary({ replay }: { replay: TerraReplay }) {
 function SectionLead({ title: heading, text }: { title: string; text: string }) { return <div className="sectionLead"><div><h2>{heading}</h2><p>{text}</p></div></div>; }
 function Metric({ label, value, detail }: { label: string; value: string; detail?: string }) { return <article className="metricCard"><p>{label}</p><strong>{value}</strong>{detail ? <small>{detail}</small> : null}</article>; }
 function Empty({ title: heading, text, action, busy, onRun }: { title: string; text: string; action: string; busy: boolean; onRun: () => Promise<void> }) { return <div className="emptyState"><div className="pulse"><i /></div><p className="eyebrow">HISTORICAL REPLAY</p><h2>{heading}</h2><p>{text}</p><button className="primary" disabled={busy} onClick={() => void onRun()}>{action}</button></div>; }
-function title(section: string) { return ({ overview: "Tổng quan Terra", "historical-data": "Diễn biến khủng hoảng", "historical-fit": "Tái dựng diễn biến", "early-warning": "Cảnh báo lịch sử", "warning-lab": "Thử nghiệm cảnh báo B0–B3", "exit-planner": "Phương án thoát vị thế", "demo-runs": "Saved Demo Runs", "stress-test": "Mô phỏng khủng hoảng", "model-comparison": "Model Comparison", "mechanism-check": "Mechanism Check", "data-sources": "Data Sources", "wallet-dynamics": "Wallet / Run Dynamics", "model-lab": "Model Lab", replay: "Strict Historical Replay", benchmark: "Model Benchmark", ablation: "Ablation Study", counterfactual: "Counterfactual", provenance: "Data Provenance" } as Record<string, string>)[section] ?? "Research Overview"; }
-function formatMetric(value: unknown) { return typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(value) : "—"; }
+function title(section: string) { return ({ overview: "Tổng quan Terra", "historical-data": "Diễn biến khủng hoảng", "historical-fit": "Tái dựng diễn biến", "early-warning": "Cảnh báo lịch sử", "warning-lab": "Thử nghiệm cảnh báo B0–B3", "exit-planner": "Phương án thoát vị thế", "demo-runs": "Kết quả thử nghiệm đã lưu", "stress-test": "Mô phỏng khủng hoảng", "model-comparison": "So sánh mô hình", "mechanism-check": "Đối chiếu cơ chế", "data-sources": "Nguồn dữ liệu Terra", "wallet-dynamics": "Hành vi nhóm ví", "model-lab": "Model Lab", replay: "Phát lại cấu hình lịch sử", benchmark: "Đối chuẩn mô hình", ablation: "Loại bỏ từng cơ chế", counterfactual: "Kịch bản phản thực", provenance: "Nguồn gốc dữ liệu" } as Record<string, string>)[section] ?? "Research Overview"; }
+function formatMetric(value: unknown) { return typeof value === "number" && Number.isFinite(value) ? new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 4 }).format(value) : "—"; }
 function formatHours(value: unknown) { return typeof value === "number" && Number.isFinite(value) ? `${value > 0 ? "+" : ""}${value.toFixed(1)}h` : "Không phát hiện"; }
 
 

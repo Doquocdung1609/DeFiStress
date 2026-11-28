@@ -159,11 +159,11 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
         <NetworkKpi label="Structural bridge" value={bridgeLabel} detail="deterministic betweenness rule" />
         </>}<NetworkKpi label="Bước đang xem" value={frame.wave===0?"Ban đầu":`Vòng ${frame.wave}`} detail={`${frame.liquidation_event_count} sự kiện thanh lý`} />
         <NetworkKpi label="Nợ thanh lý trong vòng" value={formatUsd(frame.liquidation_volume_usd)} detail={`${formatUsd(totalLiquidated)} tổng`} />
-        <NetworkKpi label="WETH bán thanh lý" value={frame.forced_weth.toFixed(4)} detail="Khối lượng từ sự kiện mô phỏng" />
-        <NetworkKpi label="Tác động giá DEX" value={`${(currentImpact * 100).toFixed(2)}%`} detail="Giá đầu/cuối vòng" />
+        <NetworkKpi label="WETH bán thanh lý" value={frame.forced_weth.toLocaleString("vi-VN", { maximumFractionDigits: 4 })} detail="Khối lượng từ sự kiện mô phỏng" />
+        <NetworkKpi label="Tác động giá DEX" value={currentImpact.toLocaleString("vi-VN", { style: "percent", maximumFractionDigits: 2 })} detail="Giá đầu/cuối vòng" />
       </div>
 
-      <section className="networkPanel" aria-label="Contagion network visualization">
+      <section className="networkPanel" aria-label="Mạng lưới Aave và Uniswap">
         <div className="networkToolbar">
           <label>
             Nguồn lượt chạy
@@ -179,7 +179,7 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
               {options.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
             </select>
           </label>
-          <label>
+          {advanced && <><label>
             Lọc quan hệ
             <select value={relationFilter} onChange={(event) => setRelationFilter(event.target.value as RelationFilter)}>
               {RELATION_FILTERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -192,17 +192,17 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
           <label className="toggleControl">
             <input type="checkbox" checked={showFuture} onChange={(event) => setShowFuture(event.target.checked)} />
             Mở rộng khái niệm
-          </label>
+          </label></>}
         </div>
 
         {showFuture ? (
           <div className="conceptualBanner"><strong>Chỉ là mở rộng khái niệm.</strong> Compound, Maker và Curve chưa có dữ liệu thực thi trong mô hình.</div>
         ) : null}
 
-        <button onClick={()=>setAdvanced(!advanced)}>{advanced ? "Xem đơn giản" : "Phân tích mạng nâng cao"}</button><p>Giá DEX phản hồi vào HF theo chính sách định giá giả định. Đây không phải oracle Aave thực tế. Nhấn cạnh để xem quan hệ và bằng chứng.</p><div className={`networkCanvas ${advanced?"advanced":"simple"}`}>
+        <button aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>{advanced ? "Xem đơn giản" : "Phân tích mạng nâng cao"}</button><div className={`graphPresentation ${advanced ? "advanced" : ""}`}><div className={`networkCanvas ${advanced ? "advanced" : "simple"}`}>
           <svg viewBox="0 0 980 590" role="img" aria-labelledby="network-title network-description">
-            <title id="network-title">Aave and Uniswap contagion multigraph</title>
-            <desc id="network-description">Directed evidence pathways connecting protocols, assets, and optional agent roles.</desc>
+            <title id="network-title">Mạng lưới lây lan giữa Aave và Uniswap</title>
+            <desc id="network-description">Liên kết có hướng giữa giao thức, tài sản và tác nhân.</desc>
             <defs>
               <marker id="network-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" />
@@ -234,6 +234,8 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
         </div>
 
         <Playback frame={frame} frames={frames} frameIndex={frameIndex} playing={playing} onFrame={setFrameIndex} onPlay={setPlaying} />
+        </div>
+        <p className="noticeBanner">Giá DEX ảnh hưởng đến HF qua chính sách định giá giả định của mô hình. Nhấn cạnh để xem bằng chứng của liên kết.</p>
       </section>
 
       {selectedEdge ? <EdgeEvidence edge={selectedEdge} onClose={() => setSelectedEdge(null)} /> : null}
@@ -326,6 +328,7 @@ function Playback({
 }) {
   return (
     <div className="playbackControls">
+      <h3>Phát lại từng vòng</h3>
       <div className="playbackButtons">
         <button type="button" onClick={() => { onPlay(false); onFrame(Math.max(0, frameIndex - 1)); }} disabled={frameIndex === 0}>Bước trước</button>
         <button type="button" onClick={() => onPlay(!playing)} disabled={frames.length < 2}>{playing ? "Tạm dừng" : "Phát lại"}</button>

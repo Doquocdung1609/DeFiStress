@@ -46,9 +46,9 @@ describe("warning presentation", () => {
 
 describe("financial display helpers", () => {
   it("retains cents, small values, negatives and missing values", () => {
-    expect(formatFinancial("465.6")).toContain("465.60");
-    expect(formatFinancial("0.000001")).toContain("0.000001");
-    expect(formatFinancial("-134.4")).toContain("134.40");
+    expect(formatFinancial("465.6")).toContain("465,60");
+    expect(formatFinancial("0.000001")).toContain("0,000001");
+    expect(formatFinancial("-134.4")).toContain("134,40");
     expect(formatFinancial(null)).toBe("—");
     expect(formatFinancial("not-a-number")).toBe("—");
   });

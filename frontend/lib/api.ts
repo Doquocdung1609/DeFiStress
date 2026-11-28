@@ -421,5 +421,10 @@ export function tokenQuantity(value: number | null | undefined): string {
 }
 
 export function poolFee(value: unknown): string {
-  return typeof value === "number" ? percent(value / 10000, false) : "—";
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  const feePercent = value / 10_000;
+  return feePercent.toLocaleString("vi-VN", {
+    minimumFractionDigits: feePercent > 0 && feePercent < 1 ? 2 : 0,
+    maximumFractionDigits: 4,
+  }) + "%";
 }

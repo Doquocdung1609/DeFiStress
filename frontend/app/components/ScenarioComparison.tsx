@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {api, money, percent, tokenQuantity, type Run} from "@/lib/api";
 import {scenarioPresets} from "@/lib/scenario";
 export type SavedAaveRun={id:string;scenario_id:string;snapshot_id:string;scenario:Record<string,string|number|null>;status:string;created_at:string;mode:string;metrics:Record<string,number|null>};
-const presetLabels: Record<string,string> = {Baseline:"Cơ sở", Severe:"Khủng hoảng", "Low Liquidity":"Thiếu thanh khoản", Moderate:"Bất lợi"};
+const presetLabels: Record<string,string> = {Baseline:"Cơ sở", Severe:"Khủng hoảng", "Low Liquidity":"Thiếu thanh khoản", Moderate:"Bất lợi", "V42 UI control grid_-40_90; fixed locked configuration":"Căng thẳng cực đoan"};
 const labelFor = (name: unknown) => presetLabels[String(name)] ?? String(name);
 const measures = [
   ["total_liquidated_debt_usdc", "Nợ thanh lý (USDC)", 1],
@@ -21,8 +21,74 @@ export function ScenarioComparison({snapshotId}:{snapshotId:string}){
  useEffect(()=>{active.current=true;void api<SavedAaveRun[]>("/api/v1/runs?limit=200").then(rows=>{if(active.current)setRuns(rows.filter(r=>r.snapshot_id===snapshotId&&r.status==="COMPLETE"&&r.mode==="DETERMINISTIC"));}).catch(e=>{if(active.current)setMessage(String(e));});return()=>{active.current=false;};},[snapshotId]);
  const compare=async(ids=selected)=>{if(ids.length<2||ids.length>4){setMessage("Chọn từ 2 đến 4 lượt chạy. Lượt chọn đầu tiên là cơ sở đối chiếu.");return;}const compared=await api<Comparison>("/api/v1/runs/compare",{method:"POST",body:JSON.stringify({run_ids:ids})});if(active.current)setResult(compared);};
  async function perform(action:()=>Promise<void>){if(lock.current)return;lock.current=true;setBusy(true);setMessage("");try{await action();}catch(e){if(active.current)setMessage(e instanceof Error?e.message:"Không thực hiện được so sánh.");}finally{lock.current=false;if(active.current)setBusy(false);}}
- async function quick(){const completed:SavedAaveRun[]=[];setResult(null);for(const name of ["Baseline","Severe","Low Liquidity"]){setMessage(`Đang chạy ${name} (${completed.length+1}/3)…`);const config=scenarioPresets[name];const scenario=await api<{id:string}>("/api/v1/scenarios",{method:"POST",body:JSON.stringify({...config,snapshot_id:snapshotId})});let run=await api<Run>("/api/v1/runs",{method:"POST",body:JSON.stringify({scenario_id:scenario.id,mode:"DETERMINISTIC"})});for(let i=0;i<120&&["RUNNING","PENDING"].includes(run.status);i++){await new Promise(r=>setTimeout(r,250));run=await api<Run>(`/api/v1/runs/${run.id}`);}if(run.status!=="COMPLETE")throw new Error(`${name}: ${run.error??run.status}. Scenario ${scenario.id} đã được lưu; chưa có kết quả so sánh hoàn chỉnh.`);completed.push({id:run.id,scenario_id:scenario.id,snapshot_id:snapshotId,scenario:config,status:run.status,mode:"DETERMINISTIC",created_at:new Date().toISOString(),metrics:run.result?.metrics??{}});if(!active.current)return;setRuns(old=>[...completed,...old.filter(x=>!completed.some(c=>c.id===x.id))]);}const ids=completed.map(x=>x.id);setSelected(ids);await compare(ids);setMessage("Đã chạy mới ba kịch bản trên cùng snapshot.");}
+ async function quick(){const completed:SavedAaveRun[]=[];setResult(null);for(const name of ["Baseline","Severe","Low Liquidity"]){setMessage(`Đang chạy ${labelFor(name)} (${completed.length+1}/3)…`);const config=scenarioPresets[name];const scenario=await api<{id:string}>("/api/v1/scenarios",{method:"POST",body:JSON.stringify({...config,snapshot_id:snapshotId})});let run=await api<Run>("/api/v1/runs",{method:"POST",body:JSON.stringify({scenario_id:scenario.id,mode:"DETERMINISTIC"})});for(let i=0;i<120&&["RUNNING","PENDING"].includes(run.status);i++){await new Promise(r=>setTimeout(r,250));run=await api<Run>(`/api/v1/runs/${run.id}`);}if(run.status!=="COMPLETE")throw new Error(`${name}: ${run.error??run.status}. Scenario ${scenario.id} đã được lưu; chưa có kết quả so sánh hoàn chỉnh.`);completed.push({id:run.id,scenario_id:scenario.id,snapshot_id:snapshotId,scenario:config,status:run.status,mode:"DETERMINISTIC",created_at:new Date().toISOString(),metrics:run.result?.metrics??{}});if(!active.current)return;setRuns(old=>[...completed,...old.filter(x=>!completed.some(c=>c.id===x.id))]);}const ids=completed.map(x=>x.id);setSelected(ids);await compare(ids);setMessage("Đã chạy mới ba kịch bản trên cùng snapshot.");}
  const picked=selected.map(id=>runs.find(x=>x.id===id)).filter((r):r is SavedAaveRun=>!!r);
 
- return <section className="panel"><h2>So sánh kịch bản trên cùng nguồn dữ liệu</h2><p>Snapshot: {snapshotId}. Chỉ so sánh các lượt tất định hoàn thành; lượt chọn đầu tiên là cơ sở. Monte Carlo được trình bày riêng.</p><button className="primary" disabled={busy} onClick={()=>void perform(quick)}>Chạy và so sánh ba kịch bản</button><p>Đang chọn: {picked.map(r=>labelFor(r.scenario.name)).join(" · ") || "Chưa chọn lượt chạy"}</p>{runs.length===0&&<p>Chưa có lượt chạy tương thích. Bạn có thể chạy mới ba kịch bản ở trên.</p>}<button disabled={busy||selected.length<2} onClick={()=>void perform(()=>compare())}>So sánh các lượt đã chọn</button>{message&&<p role="status">{message}</p>}{picked.length>0&&<div className="tableWrap"><table><thead><tr><th>Thông số đầu vào</th>{picked.map(r=><th key={r.id}>{labelFor(r.scenario.name)}</th>)}</tr></thead><tbody>{[["shock_pct","Cú sốc giá (%)"],["liquidity_haircut_pct","Giảm thanh khoản (%)"],["gas_multiplier","Chi phí giao dịch (lần)"],["arbitrage_capacity_pct","Arbitrage (%)"]].map(([key,label])=><tr key={key}><td>{label}</td>{picked.map(r=><td key={r.id}>{r.scenario[key]??"—"}</td>)}</tr>)}</tbody></table></div>}{result&&<><div className="twoCol">{measures.map(([key,label,scale])=><section className="panel" key={key}><h3>{label}</h3><div className="chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={result.runs.map(r=>({name:labelFor(runs.find(x=>x.id===r.run_id)?.scenario.name??r.run_id.slice(0,8)), value:r.metrics[key]==null?null:r.metrics[key]*scale}))}><CartesianGrid stroke="#244B65"/><XAxis dataKey="name"/><YAxis/><Tooltip/><Bar name={label} dataKey="value" fill="#31D4E8"/></BarChart></ResponsiveContainer></div></section>)}</div><div className="tableWrap"><table><thead><tr><th>Kịch bản</th><th>Nợ đã thanh lý (USDC)</th><th>Nợ thiếu bảo đảm (USD)</th><th>Tác động giá tức thời</th><th>Độ lệch còn lại sau arbitrage</th><th>Số vòng</th><th>Khuếch đại</th></tr></thead><tbody>{result.runs.map(r=><tr key={r.run_id}><td><a href={`/results/${r.run_id}`}>{labelFor(runs.find(x=>x.id===r.run_id)?.scenario.name??r.run_id)}</a></td><td>{tokenQuantity(r.metrics.total_liquidated_debt_usdc)}</td><td>{money(r.metrics.bad_debt)}</td><td>{percent(r.metrics.max_intrawave_liquidation_price_impact)}</td><td>{percent(r.metrics.max_post_arbitrage_spread)}</td><td>{r.metrics.cascade_depth??"—"}</td><td>{r.metrics.cascade_amplification?.toFixed(2)??"—"}</td></tr>)}</tbody></table></div><p>{result.runs.length} lượt hoàn thành trên cùng snapshot. Chênh lệch dưới đây được đối chiếu với lượt cơ sở, không mặc định kịch bản nào luôn xấu nhất.</p><ul>{result.runs.slice(1).map(r=><li key={r.run_id}>{labelFor(runs.find(x=>x.id===r.run_id)?.scenario.name)}: chênh lệch nợ thanh lý {tokenQuantity(r.delta_vs_first.total_liquidated_debt_usdc)} USDC.</li>)}</ul></>}<details><summary>Lịch sử lượt chạy tương thích</summary><label>Tìm theo tên hoặc mã<input value={query} onChange={e=>setQuery(e.target.value)}/></label><p>Hiển thị tối đa 24 kết quả phù hợp trong 200 lượt gần nhất.</p><div className="runChips">{runs.filter(r=>labelFor(r.scenario.name).toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi")) || r.id.includes(query)).slice(0,24).map(r=><label key={r.id}><input type="checkbox" disabled={busy||(!selected.includes(r.id)&&selected.length>=4)} checked={selected.includes(r.id)} onChange={e=>{setResult(null);setSelected(e.target.checked?[...selected,r.id]:selected.filter(id=>id!==r.id));}}/>{labelFor(r.scenario.name)} · {new Date(r.created_at).toLocaleString("vi-VN")}<small>Giá {r.scenario.shock_pct}% · giảm thanh khoản {r.scenario.liquidity_haircut_pct}%</small></label>)}</div></details></section>;
+ const comparisonRows = result?.runs ?? [];
+ const nameOf = (id: string) => labelFor(runs.find(run => run.id === id)?.scenario.name ?? id.slice(0, 8));
+ const chart = ([key, label, scale]: typeof measures[number]) => <section className="panel" key={key}>
+   <h3>{label}</h3>
+   <div className="chart"><ResponsiveContainer width="100%" height="100%">
+     <BarChart data={comparisonRows.map(run => ({ name: nameOf(run.run_id), value: run.metrics[key] == null ? null : run.metrics[key] * scale }))}>
+       <CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} /><YAxis />
+       <Tooltip formatter={value => tokenQuantity(Number(value))} />
+       <Bar name={label} dataKey="value" radius={[5, 5, 0, 0]}>
+         {comparisonRows.map((row, index) => <Cell key={row.run_id} fill={["#0d9488", "#d65364", "#e59c31", "#6955d9"][index]} />)}
+       </Bar>
+     </BarChart>
+   </ResponsiveContainer></div>
+ </section>;
+ return <>
+   <section className="panel compareIntro">
+     <div><h2>So sánh trên cùng nguồn dữ liệu</h2><p>Các lượt tất định đã hoàn thành · <code>{snapshotId}</code></p></div>
+     <button className="primary" disabled={busy} onClick={() => void perform(quick)}>Chạy và so sánh ba kịch bản</button>
+     {message && <p role="status">{message}</p>}
+   </section>
+   {picked.length > 0 && <div className="metricGrid">
+     {picked.map(run => <article className="metricCard" key={run.id}>
+       <p><a href={`/results/${run.id}`}>{labelFor(run.scenario.name)}</a></p>
+       <strong>{run.metrics.total_liquidated_debt_usdc == null ? "—" : `${tokenQuantity(run.metrics.total_liquidated_debt_usdc)} USDC`}</strong>
+       <small>{run.metrics.cascade_depth ?? "—"} vòng · giá WETH {run.scenario.shock_pct ?? "—"}%</small>
+     </article>)}
+   </div>}
+   {result && <div className="twoCol">{measures.slice(0, 2).map(chart)}</div>}
+   {picked.length > 0 && <section className="panel">
+     <h3>Đối chiếu cấu hình và kết quả</h3>
+     <div className="tableWrap"><table>
+       <thead><tr><th scope="col">Chỉ tiêu</th>{picked.map(run => <th scope="col" key={run.id}>{nameOf(run.id)}</th>)}</tr></thead>
+       <tbody>
+         {[["shock_pct", "Cú sốc giá (%)"], ["liquidity_haircut_pct", "Giảm thanh khoản (%)"], ["gas_multiplier", "Chi phí giao dịch (lần)"], ["arbitrage_capacity_pct", "Arbitrage (%)"]].map(([key, label]) =>
+           <tr key={key}><th scope="row">{label}</th>{picked.map(run => <td key={run.id}>{run.scenario[key] ?? "—"}</td>)}</tr>)}
+         {result && ([
+           ["Nợ đã thanh lý (USDC)", (m: Record<string, number | null>) => tokenQuantity(m.total_liquidated_debt_usdc)],
+           ["Nợ thiếu bảo đảm (USD)", (m: Record<string, number | null>) => money(m.bad_debt)],
+           ["Tác động giá tức thời", (m: Record<string, number | null>) => percent(m.max_intrawave_liquidation_price_impact)],
+           ["Độ lệch sau arbitrage", (m: Record<string, number | null>) => percent(m.max_post_arbitrage_spread)],
+           ["Số vòng", (m: Record<string, number | null>) => m.cascade_depth ?? "—"],
+           ["Hệ số khuếch đại", (m: Record<string, number | null>) => tokenQuantity(m.cascade_amplification)],
+         ] as const).map(([label, format]) =>
+           <tr key={label}><th scope="row">{label}</th>{picked.map(run => <td key={run.id}>{format(comparisonRows.find(row => row.run_id === run.id)?.metrics ?? {})}</td>)}</tr>)}
+       </tbody>
+     </table></div>
+     {result && <ul>{comparisonRows.slice(1).map(run => <li key={run.run_id}>
+       {nameOf(run.run_id)}: nợ thanh lý chênh {tokenQuantity(run.delta_vs_first.total_liquidated_debt_usdc)} USDC so với {nameOf(comparisonRows[0].run_id)}.
+     </li>)}</ul>}
+   </section>}
+   {result && <details className="panel"><summary>Biểu đồ tác động giá, số vòng và khuếch đại</summary><div className="twoCol">{measures.slice(2).map(chart)}</div></details>}
+   <details className="panel">
+     <summary>Chọn 2–4 lượt trong lịch sử</summary>
+     <label className="formField">Tìm theo tên hoặc mã<input value={query} onChange={event => setQuery(event.target.value)} /></label>
+     <p>{runs.length ? "Hiển thị tối đa 24 kết quả phù hợp trong 200 lượt gần nhất." : "Chưa có lượt chạy tương thích."}</p>
+     <div className="runChips">{runs.filter(run => nameOf(run.id).toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi")) || run.id.includes(query)).slice(0, 24).map(run =>
+       <label key={run.id}>
+         <input type="checkbox" disabled={busy || (!selected.includes(run.id) && selected.length >= 4)} checked={selected.includes(run.id)} onChange={event => {
+           setResult(null);
+           setSelected(event.target.checked ? [...selected, run.id] : selected.filter(id => id !== run.id));
+         }} />
+         {nameOf(run.id)} · {new Date(run.created_at).toLocaleString("vi-VN")}
+         <small>Giá {run.scenario.shock_pct}% · giảm thanh khoản {run.scenario.liquidity_haircut_pct}%</small>
+       </label>)}</div>
+     <button className="primary" disabled={busy || selected.length < 2} onClick={() => void perform(() => compare())}>So sánh các lượt đã chọn</button>
+   </details>
+ </>;
 }

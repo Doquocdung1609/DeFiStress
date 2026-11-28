@@ -9,7 +9,7 @@ describe("formatters", () => {
     expect(money(0.00001)).toBe("< 0,01 USD");
     expect(money(0.01691999)).toBe("0,02 USD");
     expect(tokenQuantity(null)).toBe("—");
-    expect([100,500,3000,10000].map(poolFee)).toEqual(["0,01%","0,05%","0,3%","1%"]);
+    expect([100,500,3000,10000].map(poolFee)).toEqual(["0,01%","0,05%","0,30%","1%"]);
   });
 
   it("does not render NaN", () => {
