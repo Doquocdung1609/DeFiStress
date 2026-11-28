@@ -16,3 +16,6 @@ describe("Product data boundaries",()=>{
   it("does not turn missing scores into zero",()=>expect(warningScoreLabel("B3",null)).toBe("Chưa đủ dữ liệu đánh giá"));
   it("calculates the explicit60% assumption with exact decimal arithmetic",()=>{expect(sixtyPercentQuantity("1000")).toBe("600");expect(sixtyPercentQuantity("0.01")).toBe("0.006");expect(sixtyPercentQuantity("bad")).toBeNull();});
 });
+
+import {priceImpactMetrics} from "./product";
+it("keeps immediate liquidation impact separate from post-arbitrage residual and legacy metrics",()=>{expect(priceImpactMetrics({max_intrawave_liquidation_price_impact:.2,max_post_arbitrage_spread:.03,max_price_impact:.04})).toEqual({immediate:.2,residual:.03});expect(priceImpactMetrics({max_price_impact:.04})).toEqual({immediate:null,residual:null});});

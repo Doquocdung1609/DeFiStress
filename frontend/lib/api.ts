@@ -83,6 +83,7 @@ export type HealthStatus = {
 };
 
 export type Position = {
+  weth_usdc_route?: boolean;
   borrower_hash: string;
   health_factor: number;
   collateral_weth: number;

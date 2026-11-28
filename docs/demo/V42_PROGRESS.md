@@ -6,7 +6,7 @@ Branch: feat/product-ux-guided-demo. Preserved base77271db; resumed b245087. Old
 Exact-origin development setting only; production defaults unchanged. Original8100 rejected POST preflight3101 with400. Isolated8101 responds200 for3101 and rejects3999. Browser created synthetic snapshot/scenario and COMPLETE run83753d68-a3a2-4b2c-ba02-9b8260c0c0a5, loaded1776Terra rows, posted warning113a5653-f2c9-465b-9076-8f579752a823 (B3WATCH). Evidence C:/Users/Admin/Desktop/DeFiStress-product-v41-QA/connectivity.json. Seven CORS tests PASS; Ruff PASS. Prior restricted frontend process actions were not retried. No old DB reset/copied.
 
 ## Milestone1 — IN_PROGRESS
-Prior foundation retained. Next: complete market, scenario state, results, quick compare, MonteCarlo and graph; browser acceptance pending.
+Market+portfolio/route distinction, persistent real scenario form, exact input transmission, real quick compare3runs, isolated backend run history, result insights, correct immediate/residual metrics, small Monte Carlo and run-bound graph playback implemented. Browser checks07/08/09/10 PASS;02/03/04/05/25 PASS in source-delta after fixing hidden/locale QA locators. Final consolidated QA remains after latest display-only changes. No engine/frozen changes.
 
 ## Milestones2–5 — PENDING
 Terra UX/data fetching; shared history/localization/state; full25caseE2E/finalbuild; video/runbook/ZIP/PR/Drive. Do not claim complete or replace previous submission files before QA.

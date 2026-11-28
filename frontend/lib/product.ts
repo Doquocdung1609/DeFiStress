@@ -23,3 +23,5 @@ export function sixtyPercentQuantity(quantity:string):string|null {
   const digits=n.toString().padStart(fraction.length+2,"0");
   return (digits.slice(0,-fraction.length-1)+"."+digits.slice(-fraction.length-1)).replace(/\.?0+$/,"");
 }
+
+export function priceImpactMetrics(metrics:Record<string,number|null>):{immediate:number|null;residual:number|null}{return {immediate:metrics.max_intrawave_liquidation_price_impact??null,residual:metrics.max_post_arbitrage_spread??null};}

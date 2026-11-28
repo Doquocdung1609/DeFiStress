@@ -175,3 +175,12 @@ main { min-width: 0; }
 .workflowSteps span {display:block;color:#31D4E8;margin-bottom:6px;}
 .guidedList li {padding:12px 18px;border-bottom:1px solid #244B65;}
 @media(max-width:900px){.caseCards{grid-template-columns:1fr}.productHome{padding:24px}.productHome h1{font-size:28px}.productSidebar{width:auto}.workflowSteps a{min-width:130px}}
+
+.networkCanvas.simple .edgeLabel,.networkCanvas.simple .edgeValue,.networkCanvas.simple .nodeEvidence,.networkCanvas.simple .nodeType {display:none}
+.networkCanvas .nodeLabel{font-size:14px}.networkCanvas .nodeMetric{font-size:12px}.networkCanvas svg{max-height:560px}
+.runChips label {display:block;min-width:220px;padding:14px;border:1px solid #244B65;border-radius:9px}.runChips label small{display:block;margin-top:8px}
+
+.productSidebar .brand{color:inherit;text-decoration:none}.networkKpis{grid-template-columns:repeat(4,minmax(0,1fr))}.networkCanvas.simple svg{max-height:440px}.networkEvidenceBanner{font-size:12px}.networkEvidenceBanner summary{cursor:pointer}small{overflow-wrap:anywhere}
+
+@media(max-width:1050px){.shell:has(.productSidebar){grid-template-columns:220px minmax(0,1fr)}.productSidebar{width:auto}.productSidebar nav a{font-size:13px;height:auto;justify-content:flex-start}.productSidebar nav a::after{display:none}.productSidebar .brand>span{display:block}.productSidebar .brand{padding:8px}.networkKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.shell:has(.productSidebar){display:block}.productSidebar nav{display:flex;flex-direction:column}.productSidebar .brand small,.productFoot{display:none}.productSidebar nav details{padding:0}.productSidebar summary{padding:8px}.productSidebar nav a{padding:8px}.networkCanvas svg{min-width:650px}.networkCanvas{overflow:auto}.productHome{min-width:0}.caseCards article{padding:20px}.workflowSteps a{min-width:120px}.topbar h1{overflow-wrap:anywhere}.networkKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
