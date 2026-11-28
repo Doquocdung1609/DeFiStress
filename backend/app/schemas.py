@@ -268,6 +268,7 @@ def _plain_decimal(value: str) -> str:
 class ExitDemoRequest(BaseModel):
     """User-declared assumptions for illustrative arithmetic only."""
 
+    source_warning_run_id: str | None = Field(default=None, min_length=36, max_length=36)
     quantity_ust: str = "1000"
     warning_timestamp: datetime = datetime(2030, 1, 1, 3, tzinfo=UTC)
     warning_price_usd: str = "1"
@@ -284,7 +285,12 @@ class ExitDemoRequest(BaseModel):
         return self
 
     @field_validator(
-        "quantity_ust", "price_usd", "warning_price_usd", "capacity_ust", "fee_percent", "slippage_percent",
+        "quantity_ust",
+        "price_usd",
+        "warning_price_usd",
+        "capacity_ust",
+        "fee_percent",
+        "slippage_percent",
     )
     @classmethod
     def bounded_decimal(cls, value: str | None, info: ValidationInfo) -> str | None:

@@ -4,12 +4,12 @@ import { describe, expect, it } from "vitest";
 const dashboard = readFileSync(new URL("../app/components/terra/TerraDashboard.tsx", import.meta.url), "utf8");
 
 describe("Terra presentation dashboard", () => {
-  it("renders the three primary research layers in plain English", () => {
+  it("renders the historical workflow with Vietnamese interpretation limits", () => {
     expect(dashboard).toContain("Historical Fit");
     expect(dashboard).toContain("Early Warning");
     expect(dashboard).toContain("Stress Test");
-    expect(dashboard).toContain("What actually happened?");
-    expect(dashboard).toContain("not a probability estimate");
+    expect(dashboard).toContain("Diễn biến khủng hoảng Terra 2022");
+    expect(dashboard).toContain("không phải xác suất khủng hoảng thực tế");
   });
 
   it("keeps fixture cohorts out of the historical evidence page", () => {
