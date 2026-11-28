@@ -16,14 +16,16 @@ export function warningStatus(level: string): { label: string; description: stri
 
 export function formatHealthFactor(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value) || value < 0) return "—";
-  const scaled = value < 1 ? Math.floor(value * 1000) / 1000 : value;
-  return scaled.toFixed(3);
+  const scaled = Math.floor(value * 1000) / 1000;
+  return scaled.toFixed(3).replace(".", ",");
 }
 
-export function healthFactorStatus(value: number | null | undefined): "liquidation-threshold" | "low-buffer" | "relative-buffer" | "unknown" {
+export function healthFactorStatus(value: number | null | undefined): "eligible" | "at-threshold" | "low-buffer" | "watch" | "relative-buffer" | "unknown" {
   if (value == null || !Number.isFinite(value) || value < 0) return "unknown";
-  if (value <= 1) return "liquidation-threshold";
-  if (value < 1.2) return "low-buffer";
+  if (value < 1) return "eligible";
+  if (value === 1) return "at-threshold";
+  if (value < 1.1) return "low-buffer";
+  if (value < 1.2) return "watch";
   return "relative-buffer";
 }
 

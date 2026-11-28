@@ -1,5 +1,6 @@
 "use client";
 
+import cascadeDemo from "@/lib/cascade-demo.json";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -27,6 +28,7 @@ import {
   api,
   money,
   tokenQuantity,
+  poolFee,
   percent,
 } from "@/lib/api";
 import {
@@ -305,15 +307,15 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
     };
   }, [loadRun, runId]);
 
-  async function execute(mode: "DETERMINISTIC" | "MONTE_CARLO") {
-    if (!snapshot||executionLock.current) return;
+  async function execute(mode: "DETERMINISTIC" | "MONTE_CARLO", demo = false) {
+    if (!snapshot||executionLock.current || (demo && snapshot.id !== cascadeDemo.snapshot_id)) return;
     executionLock.current=true;
     try {
       setBusy(true);
       setError(null);
       const created = await api<{ id: string }>("/api/v1/scenarios", {
         method: "POST",
-        body: JSON.stringify({ snapshot_id: snapshot.id, ...scenario }),
+        body: JSON.stringify({ snapshot_id: snapshot.id, ...(demo ? cascadeDemo.config : scenario) }),
       });
       const started = await api<Run>("/api/v1/runs", {
         method: "POST",
@@ -374,6 +376,12 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
             {snapshot && section === "overview" && <><Overview snapshot={snapshot} positions={positions} liquidity={liquidity} health={health} /><Link className="primary" href="/scenarios">Thiết lập cú sốc thị trường →</Link><details className="panel"><summary>Danh mục người vay và mức an toàn</summary><Positions positions={positions} coverage={snapshot.coverage} /></details><details className="panel"><summary>Thanh khoản Uniswap</summary><LiquidityScreen liquidity={liquidity} snapshot={snapshot} /></details></>}
             {snapshot && section === "positions" && <Positions positions={positions} coverage={snapshot.coverage} />}
             {snapshot && section === "liquidity" && <LiquidityScreen liquidity={liquidity} snapshot={snapshot} />}
+            {snapshot && section === "scenarios" && <section className="panel">
+              <h2>Căng thẳng cực đoan — Minh họa thanh lý dây chuyền</h2>
+              <p>Giảm giá WETH 40% và giảm thanh khoản 90%. Sử dụng cấu hình đối chứng đã lưu và chạy mô phỏng mới.</p>
+              <button disabled={busy || snapshot.id !== cascadeDemo.snapshot_id} onClick={() => void execute("DETERMINISTIC", true)}>Chạy kịch bản hai vòng trên snapshot chuẩn</button>
+              {snapshot.id !== cascadeDemo.snapshot_id && <p>Chọn snapshot Mainnet tại block 26.045.352 để chạy kịch bản này.</p>}
+            </section>}
             {snapshot && section === "scenarios" && <ScenarioConfiguration value={scenario} onChange={updateScenario} onRun={execute} busy={busy} />}
             {snapshot && section === "simulator" && <ScenarioConfiguration value={scenario} onChange={updateScenario} onRun={execute} busy={busy} />}
             {snapshot && section === "contagion" && <ContagionGraph snapshot={snapshot} requestedRunId={graphRunId} />}
@@ -550,19 +558,19 @@ function Positions({ positions, coverage }: { positions: Position[]; coverage: S
   const [sort, setSort] = useState<"hf" | "debt">("hf");
   const filtered = positions.filter((p) => (!routeOnly || p.weth_usdc_route === true) && belowHealthLimit(p.health_factor, limit) && p.borrower_hash.includes(search.trim().toLowerCase())).sort((a, b) => sort === "debt" ? b.total_debt - a.total_debt : a.health_factor - b.health_factor);
   const coverageItems = [
-    ["Verified active borrowers", coverage.active_borrowers ?? coverage.positions_loaded ?? positions.length],
-    ["WETH collateral borrowers", coverage.weth_collateral_borrowers ?? "—"],
-    ["USDC borrowers", coverage.usdc_borrowers ?? "—"],
+    ["Người vay đã xác minh", coverage.active_borrowers ?? coverage.positions_loaded ?? positions.length],
+    ["Người vay thế chấp WETH", coverage.weth_collateral_borrowers ?? "—"],
+    ["Người vay có nợ USDC", coverage.usdc_borrowers ?? "—"],
     ["WETH / USDC vị thế trong nhóm nghiên cứu", coverage.weth_usdc_cohort ?? "—"],
-    ["Candidate verification rate", coverage.coverage_pct == null ? "—" : `${coverage.coverage_pct}%`],
+    ["Tỷ lệ xác minh ứng viên", coverage.coverage_pct == null ? "—" : `${coverage.coverage_pct}%`],
   ];
   return <>
     <div className="coverageStrip researchCoverage">{coverageItems.map(([label, value]) => <div key={String(label)}><span>{label}</span><strong>{String(value)}</strong></div>)}</div>
     <Panel title="Danh mục người vay" eyebrow="PSEUDONYMIZED PUBLIC ADDRESSES">
       <div className="controls"><label><input type="checkbox" checked={routeOnly} onChange={e=>setRouteOnly(e.target.checked)}/>Chỉ tuyến WETH/USDC</label><label>Ngưỡng HF<select value={limit ?? "all"} onChange={(e) => setLimit(e.target.value === "all" ? null : Number(e.target.value))}><option value={1.05}>Dưới 1,05</option><option value={1.1}>Dưới 1,10</option><option value={1.2}>Dưới 1,20</option><option value="all">Tất cả</option></select></label><label>Sắp xếp<select value={sort} onChange={(e) => setSort(e.target.value as "hf" | "debt")}><option value="hf">HF thấp nhất</option><option value="debt">Dư nợ lớn nhất</option></select></label><label>Tìm người vay<input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="borrower-…" /></label></div>
-      <div className="tableWrap"><table><thead><tr><th>Người vay</th><th>Health Factor</th><th>WETH thế chấp</th><th>Tổng nợ danh mục (USD)</th><th>Nợ USDC thuộc tuyến</th><th>Giá thanh lý tuyến</th><th>Khoảng cách HF</th><th>Tỷ trọng dư nợ</th></tr></thead><tbody>{filtered.map((p) => { const status = healthFactorStatus(p.health_factor); const label = status === "liquidation-threshold" ? (p.health_factor < 1 ? "Đủ điều kiện xét" : "Tại ngưỡng") : status === "low-buffer" ? "Biên an toàn thấp" : status === "relative-buffer" ? "Có biên an toàn" : "Chưa có dữ liệu"; return <tr key={p.borrower_hash}><td><code>{p.borrower_hash}</code></td><td><span className={`hf ${status === "liquidation-threshold" ? "danger" : status === "low-buffer" ? "warn" : status === "relative-buffer" ? "ok" : "unknown"}`} title="HF below 1 is eligible for liquidation review; it does not mean a liquidation was executed.">{formatHealthFactor(p.health_factor)}</span><small className="hfNote">{label}</small></td><td>{p.collateral_weth.toFixed(3)}</td><td>{money(p.total_debt)}</td><td>{tokenQuantity(p.debt_usdc)}</td><td>{p.weth_usdc_route?money(p.liquidation_price):"Ngoài tuyến"}</td><td>{percent(p.distance_to_liquidation)}</td><td>{percent(p.debt_share)}</td></tr>; })}</tbody></table></div>
+      <div className="tableWrap"><table><thead><tr><th>Người vay</th><th>Health Factor</th><th>WETH thế chấp</th><th>Tổng nợ danh mục (USD)</th><th>Nợ USDC thuộc tuyến</th><th>Giá thanh lý tuyến</th><th>Khoảng cách HF</th><th>Tỷ trọng dư nợ</th></tr></thead><tbody>{filtered.map((p) => { const status = healthFactorStatus(p.health_factor); const label = {eligible:"Đủ điều kiện xét thanh lý", "at-threshold":"Tại ngưỡng", "low-buffer":"Biên an toàn thấp", watch:"Cần theo dõi", "relative-buffer":"Có biên an toàn cao hơn", unknown:"Chưa có dữ liệu"}[status]; return <tr key={p.borrower_hash}><td><code>{p.borrower_hash}</code></td><td><span className={`hf ${status === "eligible" ? "danger" : ["low-buffer","watch","at-threshold"].includes(status) ? "warn" : status === "relative-buffer" ? "ok" : "unknown"}`} title="HF dưới 1 đủ điều kiện xét thanh lý.">{formatHealthFactor(p.health_factor)}</span><small className="hfNote">{label}</small></td><td>{p.collateral_weth.toFixed(3)}</td><td>{money(p.total_debt)}</td><td>{tokenQuantity(p.debt_usdc)}</td><td>{p.weth_usdc_route && p.liquidation_price > 0 ? money(p.liquidation_price) : "Không áp dụng"}</td><td>{percent(p.distance_to_liquidation)}</td><td>{percent(p.debt_share)}</td></tr>; })}</tbody></table></div>
     </Panel>
-    <Panel title="Phân bố HF sau lọc" eyebrow={`${filtered.length} POSITIONS`}><Chart><BarChart data={hfHistogram(filtered)}><CartesianGrid strokeDasharray="3 3" stroke="#1b3553" /><XAxis dataKey="bin" stroke="#7590aa" /><YAxis stroke="#7590aa" allowDecimals={false} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="count" fill="#31d4e8" radius={[4, 4, 0, 0]} /></BarChart></Chart></Panel>
+    <Panel title="Phân bố HF sau lọc" eyebrow={`${filtered.length} danh mục`}><Chart><BarChart data={hfHistogram(filtered)}><CartesianGrid strokeDasharray="3 3" stroke="#1b3553" /><XAxis dataKey="bin" stroke="#7590aa" /><YAxis stroke="#7590aa" allowDecimals={false} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="count" fill="#31d4e8" radius={[4, 4, 0, 0]} /></BarChart></Chart></Panel>
   </>;
 }
 
@@ -570,10 +578,10 @@ function LiquidityScreen({ liquidity, snapshot }: { liquidity: Liquidity | null;
   if (!liquidity) return <Loading />;
   const depth = Object.entries(liquidity.depth_usdc).map(([deviation, value]) => ({ deviation: `−${deviation}%`, depth: value }));
   return <>
-    <div className="metricGrid"><Card label="Giá WETH trên DEX (USD/WETH)" value={money(liquidity.spot_price)} /><Card label="Mức phí pool" value={String(liquidity.pool.fee ?? "—")} /><Card label="Tick hiện tại" value={String(liquidity.pool.tick ?? "—")} /><Card label="Thanh khoản đang hoạt động (L)" value={compact(Number(liquidity.pool.liquidity ?? 0))} /></div>
+    <div className="metricGrid"><Card label="Giá WETH trên DEX (USD/WETH)" value={money(liquidity.spot_price)} /><Card label="Mức phí pool" value={poolFee(liquidity.pool.fee)} /></div>
     <Panel title="Sức hấp thụ bán WETH (USDC)" eyebrow="Giá giảm theo giao dịch"><Chart><BarChart data={depth}><CartesianGrid strokeDasharray="3 3" stroke="#1b3553" /><XAxis dataKey="deviation" stroke="#7590aa" /><YAxis stroke="#7590aa" tickFormatter={(v) => compact(v)} /><Tooltip contentStyle={tooltipStyle} formatter={(v) => money(Number(v))} /><Bar dataKey="depth" fill="#31d4e8" radius={[5, 5, 0, 0]} /></BarChart></Chart></Panel>
-    <Panel title="Các pool và mức phí" eyebrow="Lựa chọn theo độ sâu khi giá giảm 2%"><div className="tableWrap"><table><thead><tr><th>Pool</th><th>Fee</th><th>Spot</th><th>Active liquidity</th><th>Depth at 2%</th></tr></thead><tbody>{liquidity.pools.map((pool) => <tr key={String(pool.pool_address)}><td><code>{String(pool.pool_address)}</code></td><td>{String(pool.fee)}</td><td>{money(Number(pool.spot_price ?? liquidity.spot_price))}</td><td>{compact(Number(pool.liquidity ?? 0))}</td><td>{pool.depth_usdc_2pct == null ? "Selected fixture" : money(Number(pool.depth_usdc_2pct))}</td></tr>)}</tbody></table></div></Panel>
-    <Panel title="Định danh pool và chất lượng" eyebrow={snapshot.mode}><dl className="definition"><div><dt>Pool</dt><dd>{String(liquidity.pool.pool_address)}</dd></div><div><dt>sqrtPriceX96</dt><dd>{String(liquidity.pool.sqrt_price_x96)}</dd></div><div><dt>Tick spacing</dt><dd>{String(liquidity.pool.tick_spacing)}</dd></div><div><dt>Source</dt><dd>{String(liquidity.pool.source)}</dd></div></dl>{liquidity.quality_flags.map((flag, index) => <div className="quality" key={`${flag.code}-${index}`}><strong>{flag.code}</strong>{flag.message}</div>)}</Panel>
+    <details className="panel"><summary>Chi tiết kỹ thuật của các pool</summary><Panel title="Các pool và mức phí" eyebrow="Lựa chọn theo độ sâu khi giá giảm 2%"><div className="tableWrap"><table><thead><tr><th>Pool</th><th>Phí</th><th>Giá DEX</th><th>Thanh khoản L</th><th>Độ sâu bán WETH khi giá giảm 2% (USDC)</th></tr></thead><tbody>{liquidity.pools.map((pool) => <tr key={String(pool.pool_address)}><td><code>{String(pool.pool_address)}</code></td><td>{poolFee(pool.fee)}</td><td>{money(Number(pool.spot_price ?? liquidity.spot_price))}</td><td>{compact(Number(pool.liquidity ?? 0))}</td><td>{pool.depth_usdc_2pct == null ? "Selected fixture" : tokenQuantity(Number(pool.depth_usdc_2pct))}</td></tr>)}</tbody></table></div></Panel>
+    <Panel title="Định danh pool và chất lượng" eyebrow={snapshot.mode}><dl className="definition"><div><dt>Pool</dt><dd>{String(liquidity.pool.pool_address)}</dd></div><div><dt>sqrtPriceX96</dt><dd>{String(liquidity.pool.sqrt_price_x96)}</dd></div><div><dt>Tick spacing</dt><dd>{String(liquidity.pool.tick_spacing)}</dd></div><div><dt>Source</dt><dd>{String(liquidity.pool.source)}</dd></div></dl>{liquidity.quality_flags.map((flag, index) => <div className="quality" key={`${flag.code}-${index}`}><strong>{flag.code}</strong>{flag.message}</div>)}</Panel></details>
   </>;
 }
 
@@ -592,7 +600,7 @@ function Results({ run }: { run: Run | null }) {
     <div className="metricGrid wide"><Card label="Dư nợ có nguy cơ thanh lý (USD)" value={money(metrics.liquidation_at_risk)} /><Card label="Nợ đã thanh lý (USD tương đương)" value={money(metrics.total_liquidated_debt_usd)} /><Card label="Hệ số khuếch đại" value={metrics.cascade_amplification == null ? "Không có mẫu số hợp lệ" : `${metrics.cascade_amplification.toFixed(2)}×`} tone="risk" /><Card label="Tác động giá tức thời lớn nhất" value={percent(priceImpactMetrics(metrics).immediate)} /><Card label="Nợ thiếu bảo đảm theo mô hình (USD)" value={money(metrics.bad_debt)} /><Card label="Số vòng thanh lý" value={`${metrics.cascade_depth ?? "—"} vòng`} /></div>
     <div className="waveRow">{waves.length ? waves.map((wave) => <span key={wave}>Vòng {wave}</span>) : <strong>Chưa ghi nhận vòng thanh lý đã thực hiện.</strong>}<a className="download" href={`${API_URL}/api/v1/runs/${run.id}/export`}>Tải kết quả ZIP</a></div>
     <Panel title="Diễn biến giá và thanh lý" eyebrow={`RUN ${run.id.slice(0, 8)}`}><Chart><LineChart data={series}><CartesianGrid strokeDasharray="3 3" stroke="#1b3553" /><XAxis dataKey="step" stroke="#7590aa" /><YAxis stroke="#7590aa" domain={["auto", "auto"]} label={{value:"USD/WETH · trục thu hẹp",angle:-90,position:"insideLeft"}} /><Tooltip contentStyle={tooltipStyle} /><Line type="monotone" name="Giá tham chiếu (USD/WETH)" dataKey="reference_price" stroke="#8c96ff" strokeWidth={2} dot /><Line type="monotone" name="Giá DEX (USD/WETH)" dataKey="dex_price" stroke="#31d4e8" strokeWidth={2} dot /></LineChart></Chart></Panel>
-    <section className="panel"><h3>Đối chiếu thực thi thanh lý</h3><p>{run.result.events.filter(e=>e.event_type==="LIQUIDATION"&&Number(e.debt_repaid)>0).length} sự kiện thanh lý có hoàn trả nợ dương. Số sự kiện có thể khác số người vay duy nhất.</p><p>Số vị thế mới đủ điều kiện theo HF: {typeof metrics.newly_eligible_borrowers==="number"?metrics.newly_eligible_borrowers:"API của lượt này chưa cung cấp; không suy ra từ số sự kiện."}</p><ul>{Object.entries(run.result.events.filter(e=>e.event_type==="LIQUIDATION_SKIPPED").reduce<Record<string,number>>((acc,e)=>{const key=String((typeof e.payload==="object"?e.payload?.reason:null)??e.reason??e.skip_reason??"Không có mã lý do");acc[key]=(acc[key]??0)+1;return acc;},{})).map(([reason,count])=><li key={reason}>{({NOT_ELIGIBLE:"Không phù hợp điều kiện tuyến thanh lý",CAPACITY_EXCEEDED:"Vượt công suất xử lý",UNPROFITABLE:"Chưa đạt lợi nhuận yêu cầu"} as Record<string,string>)[reason]??reason}: {count} lần bỏ qua</li>)}</ul><p>Độ lệch giá còn lại sau arbitrage lớn nhất: {percent(priceImpactMetrics(metrics).residual)}. Thời gian phục hồi: {metrics.time_to_recovery_seconds??"Chưa có"} giây; chỉ có ý nghĩa theo ngưỡng lệch giá của mô hình.</p></section>
+    <section className="panel"><h3>Đối chiếu thực thi thanh lý</h3>{metrics.direct_shock_liquidated_debt_usdc != null && metrics.total_liquidated_debt_usdc != null && <p>Nợ thanh lý trực tiếp: {tokenQuantity(metrics.direct_shock_liquidated_debt_usdc)} USDC. Nợ thanh lý bổ sung: {tokenQuantity(metrics.total_liquidated_debt_usdc - metrics.direct_shock_liquidated_debt_usdc)} USDC.</p>}<p>{run.result.events.filter(e=>e.event_type==="LIQUIDATION"&&Number(e.debt_repaid)>0).length} sự kiện thanh lý có hoàn trả nợ dương. Số sự kiện có thể khác số người vay duy nhất.</p><p>Số vị thế mới đủ điều kiện theo HF: {typeof metrics.newly_eligible_borrowers==="number"?metrics.newly_eligible_borrowers:"API của lượt này chưa cung cấp; không suy ra từ số sự kiện."}</p><ul>{Object.entries(run.result.events.filter(e=>e.event_type==="LIQUIDATION_SKIPPED").reduce<Record<string,number>>((acc,e)=>{const key=String((typeof e.payload==="object"?e.payload?.reason:null)??e.reason??e.skip_reason??"Không có mã lý do");acc[key]=(acc[key]??0)+1;return acc;},{})).map(([reason,count])=><li key={reason}>{({NOT_ELIGIBLE:"Không phù hợp điều kiện tuyến thanh lý",CAPACITY_EXCEEDED:"Vượt công suất xử lý",UNPROFITABLE:"Chưa đạt lợi nhuận yêu cầu"} as Record<string,string>)[reason]??reason}: {count} lần bỏ qua</li>)}</ul><p>Độ lệch giá còn lại sau arbitrage lớn nhất: {percent(priceImpactMetrics(metrics).residual)}. Thời gian phục hồi: {metrics.time_to_recovery_seconds??"Chưa có"} giây; chỉ có ý nghĩa theo ngưỡng lệch giá của mô hình.</p></section>
     <details className="panel"><summary>Chi tiết các giao dịch mô phỏng</summary><Panel title="Sự kiện mô phỏng" eyebrow={`${run.result.events.length} EVENTS`}><div className="eventList">{run.result.events.map((event, index) => <div key={`${String(event.event_type)}-${index}`}><span>t{String(event.step)} / W{String(event.wave)}</span><strong>{String(event.event_type).replaceAll("_", " ")}</strong><code>{String(event.borrower_hash ?? event.agent ?? "system")}</code><b>{event.debt_repaid ? money(Number(event.debt_repaid)) : ""}</b></div>)}</div></Panel></details>
   </>;
 }
@@ -649,8 +657,8 @@ function Chart({ children }: { children: React.ReactNode }) {
 }
 
 function hfHistogram(positions: Position[]) {
-  const bins = [{bin:"<1",min:0,max:1},{bin:"1–<1,10",min:1,max:1.1},{bin:"1,10–<1,20",min:1.1,max:1.2},{bin:"1,20–<1,40",min:1.2,max:1.4},{bin:"≥1,40",min:1.4,max:Infinity}];
-  return bins.map((bin) => ({ bin: bin.bin, count: positions.filter((p) => p.health_factor >= bin.min && p.health_factor < bin.max).length }));
+  const bins = [["<1","eligible"],["=1","at-threshold"],[">1–<1,10","low-buffer"],["1,10–<1,20","watch"],["≥1,20","relative-buffer"],["Thiếu","unknown"]];
+  return bins.map(([bin, status]) => ({ bin, count: positions.filter(p => healthFactorStatus(p.health_factor) === status).length }));
 }
 
 function histogram(values: number[], bins: number) {

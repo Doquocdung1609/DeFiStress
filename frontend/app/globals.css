@@ -184,3 +184,7 @@ main { min-width: 0; }
 
 @media(max-width:1050px){.shell:has(.productSidebar){grid-template-columns:220px minmax(0,1fr)}.productSidebar{width:auto}.productSidebar nav a{font-size:13px;height:auto;justify-content:flex-start}.productSidebar nav a::after{display:none}.productSidebar .brand>span{display:block}.productSidebar .brand{padding:8px}.networkKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.shell:has(.productSidebar){display:block}.productSidebar nav{display:flex;flex-direction:column}.productSidebar .brand small,.productFoot{display:none}.productSidebar nav details{padding:0}.productSidebar summary{padding:8px}.productSidebar nav a{padding:8px}.networkCanvas svg{min-width:650px}.networkCanvas{overflow:auto}.productHome{min-width:0}.caseCards article{padding:20px}.workflowSteps a{min-width:120px}.topbar h1{overflow-wrap:anywhere}.networkKpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.content a {color:#6ce1ef;}
+.presentationProgress {display:grid;gap:8px;margin-top:16px;padding:12px;}
+.presentationProgress a {color:#6ce1ef;}

@@ -402,16 +402,24 @@ export function apiErrorMessage(payload: unknown, status: number): string {
   return `Request failed with status ${status}`;
 }
 
+const financialNumber = new Intl.NumberFormat("vi-VN", {maximumFractionDigits: 2});
+
 export function money(value: number | null | undefined): string {
-  if (value == null || !Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+  const amount = tokenQuantity(value);
+  return amount === "—" ? amount : `${amount} USD`;
 }
 
 export function percent(value: number | null | undefined, inputIsRatio = true): string {
   if (value == null || !Number.isFinite(value)) return "—";
-  const amount = inputIsRatio ? value * 100 : value;
-  return `${amount.toFixed(2)}%`;
+  return `${financialNumber.format(inputIsRatio ? value * 100 : value)}%`;
 }
 
-/** Token quantities are not USD amounts, including in depeg scenarios. */
-export function tokenQuantity(value:number|null|undefined):string{return value==null||!Number.isFinite(value)?"—":new Intl.NumberFormat("vi-VN",{maximumFractionDigits:2}).format(value);}
+export function tokenQuantity(value: number | null | undefined): string {
+  if (value == null || !Number.isFinite(value)) return "—";
+  if (value !== 0 && Math.abs(value) < 0.01) return value > 0 ? "< 0,01" : "−(< 0,01)";
+  return financialNumber.format(value);
+}
+
+export function poolFee(value: unknown): string {
+  return typeof value === "number" ? percent(value / 10000, false) : "—";
+}

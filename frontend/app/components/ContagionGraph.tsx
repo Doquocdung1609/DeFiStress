@@ -336,6 +336,7 @@ function Playback({
         Bước phát lại {frameIndex} / {frames.length - 1}
         <input type="range" min="0" max={Math.max(frames.length - 1, 0)} value={frameIndex} onChange={(event) => { onPlay(false); onFrame(Number(event.target.value)); }} />
       </label>
+      <p>Giá giảm → HF giảm → xét thanh lý → bán WETH → tác động lên DEX. Vòng sau chỉ phát sinh nếu phản hồi định giá làm vị thế mất an toàn và tác nhân có thể thực thi.</p>
       <div className="pathNarrative">
         <strong>{frame.wave===0?"Trạng thái ban đầu":`Vòng thanh lý ${frame.wave}`}</strong>
         <span>{frame.wave===0?"Trạng thái trước khi xét thanh lý trong mô hình.":`Vòng ${frame.wave}: ${frame.liquidation_event_count} sự kiện, ${formatUsd(frame.liquidation_volume_usd)} nợ được thanh lý và ${frame.forced_weth.toFixed(4)} WETH bán qua pool. ${frames.length===2?"Lượt này không có vòng thanh lý thứ hai.":""}`}</span>
