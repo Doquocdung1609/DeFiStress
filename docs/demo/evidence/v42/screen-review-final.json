@@ -1,0 +1,176 @@
+{
+  "screens": [
+    {
+      "id": "home",
+      "path": "/",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "market",
+      "path": "/overview",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "positions",
+      "path": "/positions",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "liquidity",
+      "path": "/liquidity",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "scenario",
+      "path": "/scenarios",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "results",
+      "path": "/results/f8f50bdf-e851-4ba9-b767-a5fb7d78381e",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "compare",
+      "path": "/compare",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "graph",
+      "path": "/contagion?run=f8f50bdf-e851-4ba9-b767-a5fb7d78381e",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "mc",
+      "path": "/results/7ce9f37e-0b29-4839-a935-7dde6e4241c6",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "terra-history",
+      "path": "/terra/historical-data",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "terra-fit",
+      "path": "/terra/historical-fit",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "terra-warning",
+      "path": "/terra/early-warning",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "b0-b3",
+      "path": "/terra/warning-lab",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "stress",
+      "path": "/terra/stress-test",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "exit",
+      "path": "/terra/exit-planner",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "saved",
+      "path": "/saved-results",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "methods",
+      "path": "/methods",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "guide",
+      "path": "/guided-demo",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    },
+    {
+      "id": "validation",
+      "path": "/validation",
+      "status": "PASS",
+      "widths": [
+        1366,
+        1920
+      ]
+    }
+  ],
+  "errors": []
+}

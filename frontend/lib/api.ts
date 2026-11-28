@@ -412,3 +412,6 @@ export function percent(value: number | null | undefined, inputIsRatio = true): 
   const amount = inputIsRatio ? value * 100 : value;
   return `${amount.toFixed(2)}%`;
 }
+
+/** Token quantities are not USD amounts, including in depeg scenarios. */
+export function tokenQuantity(value:number|null|undefined):string{return value==null||!Number.isFinite(value)?"—":new Intl.NumberFormat("vi-VN",{maximumFractionDigits:2}).format(value);}

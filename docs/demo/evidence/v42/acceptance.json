@@ -119,8 +119,8 @@
     "mc": "7ce9f37e-0b29-4839-a935-7dde6e4241c6"
   },
   "warning_exit_run_ids": {
-    "warning": "99e68647-2677-42a5-ad4f-74bc7d08546f",
-    "exit": "898f316f-c46e-4adf-bd59-8b35ad5d450c"
+    "warning": "46e11e3e-4546-424a-9341-1dc4fbf5c835",
+    "exit": "d3962905-40e0-4fb4-b8de-248f748e2326"
   },
   "errors": [],
   "tests": {
@@ -136,5 +136,15 @@
     }
   },
   "files": {},
-  "post_acceptance_repair": "SSR warning controls disabled until hydrated; Exit controls wait for warning source; targeted browser replay succeeded; regression test added."
+  "post_acceptance_repair": "SSR warning controls disabled until hydrated; Exit controls wait for warning source; targeted browser replay succeeded; regression test added.",
+  "screen_review": "screen-review-final.json",
+  "display_delta": "display-delta-review.json",
+  "result_controls": "result-depth-controls.json",
+  "current_local_tests": {
+    "frontend": 42,
+    "backend": 29
+  },
+  "source_preservation": {
+    "protected_diff": []
+  }
 }
