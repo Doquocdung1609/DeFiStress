@@ -1,6 +1,3 @@
-import { redirect } from "next/navigation";
-
-export default function Home() {
-  redirect("/overview");
-}
-
+import Link from "next/link";
+import { ProductNavigation } from "./components/ProductNavigation";
+export default function Home(){return <div className="shell"><ProductNavigation/><main className="productHome"><p className="eyebrow">PHÒNG MÔ PHỎNG RỦI RO TÀI CHÍNH PHI TẬP TRUNG</p><h1>Rủi ro lan truyền trong DeFi như thế nào?</h1><p className="productIntro">Khám phá dữ liệu blockchain, mô phỏng cú sốc thị trường và đánh giá những phản ứng dây chuyền trong hệ thống tài chính phi tập trung.</p><div className="caseCards"><article><span>01 / AAVE – UNISWAP</span><h2>Mô phỏng thanh lý dây chuyền</h2><p>Điều gì xảy ra với khoản vay khi giá ETH giảm và thanh khoản suy yếu?</p><ol><li>Giá tài sản giảm</li><li>Đánh giá mức an toàn khoản vay</li><li>Xét thanh lý và bán WETH</li><li>Tác động giá và phản hồi có điều kiện</li></ol><Link className="primary" href="/overview">Bắt đầu mô phỏng →</Link></article><article><span>02 / TERRA UST – LUNA</span><h2>Khủng hoảng stablecoin 2022</h2><p>Các dấu hiệu rủi ro xuất hiện khi nào và có thể đánh giá phương án ứng phó ra sao?</p><ol><li>Khám phá dữ liệu lịch sử</li><li>Đối chiếu mô hình tái dựng</li><li>Thử tình huống cảnh báo giả định</li><li>Đánh giá phương án thoát vị thế</li></ol><Link className="primary" href="/terra/historical-data">Khám phá Terra 2022 →</Link></article></div><section className="demoInvite"><h2>Lần đầu sử dụng DeFiStress?</h2><p>Bắt đầu với Aave rồi khám phá Terra. Mở từng bước để xem giải thích và thực hiện thao tác; trang chủ không tự chạy mô phỏng.</p><Link className="primary" href="/guided-demo">Bắt đầu demo có hướng dẫn</Link></section><p>ABM · Dữ liệu blockchain · Phân tích kịch bản · Trực quan hóa mạng · Lưu và xuất kết quả</p></main></div>}

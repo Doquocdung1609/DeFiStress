@@ -3,6 +3,8 @@ from __future__ import annotations
 import io
 import json
 import zipfile
+from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
@@ -523,7 +525,8 @@ def export_terra_replay(replay_id: str, repository: Repository = Depends(terra_r
 
 @router.post("/terra/demo/warnings", status_code=status.HTTP_201_CREATED)
 def create_warning_demo(
-    request: WarningDemoRequest, repository: Repository = Depends(terra_repository),
+    request: WarningDemoRequest,
+    repository: Repository = Depends(terra_repository),
 ) -> dict[str, Any]:
     ensure_terra_fixture(repository)
     payload = run_warning_demo(request)
@@ -533,10 +536,34 @@ def create_warning_demo(
 
 @router.post("/terra/demo/exits", status_code=status.HTTP_201_CREATED)
 def create_exit_demo(
-    request: ExitDemoRequest, repository: Repository = Depends(terra_repository),
+    request: ExitDemoRequest,
+    repository: Repository = Depends(terra_repository),
 ) -> dict[str, Any]:
     ensure_terra_fixture(repository)
+    source = None
+    if request.source_warning_run_id:
+        source = repository.get_terra_experiment(request.source_warning_run_id)
+        if (
+            not source
+            or source.get("mode") != "SYNTHETIC_WARNING"
+            or source.get("origin") != "SYNTHETIC"
+            or source.get("status") != "COMPLETE"
+            or source.get("models", {}).get("B3", {}).get("level") == "ABSTAIN"
+        ):
+            raise HTTPException(422, "Source warning must be a completed, non-abstaining synthetic warning")
     payload = run_exit_demo(request)
+    if source:
+        context = source["models"]["B3"]["context"]
+        payload["source_warning"] = {
+            "run_id": request.source_warning_run_id,
+            "origin": source["origin"],
+            "ust_price": source["assumptions"]["ust_price"],
+            "decision_at": context["decision_at"],
+            "reference_overridden": (
+                Decimal(request.warning_price_usd) != Decimal(source["assumptions"]["ust_price"])
+                or request.warning_timestamp != datetime.fromisoformat(context["decision_at"].replace("Z", "+00:00"))
+            ),
+        }
     run_id = repository.save_terra_experiment(FIXTURE_VERSION, "EXIT_ILLUSTRATIVE", payload)
     return {"id": run_id, **payload}
 
@@ -560,6 +587,10 @@ def export_demo_run(run_id: str, repository: Repository = Depends(terra_reposito
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.writestr("result.json", json.dumps(row, sort_keys=True, indent=2, allow_nan=False) + "\n")
-    return Response(stream.getvalue(), media_type="application/zip", headers={
-        "Content-Disposition": f'attachment; filename="defistress-demo-{run_id}.zip"',
-    })
+    return Response(
+        stream.getvalue(),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="defistress-demo-{run_id}.zip"',
+        },
+    )

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { apiErrorMessage, money, percent } from "./api";
+import { apiErrorMessage, money, percent, tokenQuantity } from "./api";
 
 describe("formatters", () => {
   it("formats finite metrics", () => {
     expect(money(1200)).toContain("1,200");
     expect(percent(0.125)).toBe("12.50%");
+    expect(tokenQuantity(1234.56)).toBe("1.234,56");
+    expect(tokenQuantity(null)).toBe("—");
   });
 
   it("does not render NaN", () => {

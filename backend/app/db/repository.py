@@ -197,6 +197,38 @@ class Repository:
                 run.error = message
                 run.ended_at = datetime.now(UTC).replace(tzinfo=None)
 
+    def list_runs(self, limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
+        """Read bounded persisted history without exporting event traces."""
+        with self.sessions() as session:
+            rows = session.execute(
+                select(SimulationRunRecord, ScenarioRecord)
+                .join(ScenarioRecord, SimulationRunRecord.scenario_id == ScenarioRecord.id)
+                .order_by(SimulationRunRecord.started_at.desc(), SimulationRunRecord.id.desc())
+                .offset(offset)
+                .limit(limit)
+            ).all()
+            return [
+                {
+                    "id": run.id,
+                    "scenario_id": run.scenario_id,
+                    "snapshot_id": scenario.snapshot_id,
+                    "scenario": scenario.config_json,
+                    "created_at": run.started_at.replace(tzinfo=UTC).isoformat(),
+                    "status": run.status,
+                    "seed": run.seed,
+                    "mode": (
+                        "MONTE_CARLO"
+                        if run.result_json and "monte_carlo" in run.result_json
+                        else "DETERMINISTIC"
+                        if run.status == "COMPLETE"
+                        else "UNKNOWN"
+                    ),
+                    "metrics": (run.result_json or {}).get("metrics", {}),
+                    "error": run.error,
+                }
+                for run, scenario in rows
+            ]
+
     def get_run(self, run_id: str) -> dict[str, Any] | None:
         with self.sessions() as session:
             run = session.get(SimulationRunRecord, run_id)
@@ -394,7 +426,9 @@ class Repository:
             return {"id": row.id, "status": row.status, **row.result_json}
 
     def list_terra_experiments(
-        self, limit: int = 30, experiment_types: tuple[str, ...] | None = None,
+        self,
+        limit: int = 30,
+        experiment_types: tuple[str, ...] | None = None,
     ) -> list[dict[str, Any]]:
         with self.sessions() as session:
             query = select(TerraExperimentRecord)
@@ -402,8 +436,13 @@ class Repository:
                 query = query.where(TerraExperimentRecord.experiment_type.in_(experiment_types))
             rows = session.scalars(query.order_by(TerraExperimentRecord.created_at.desc()).limit(limit)).all()
             return [
-                {"id": row.id, "status": row.status, "experiment_type": row.experiment_type,
-                 "dataset_version": row.dataset_version, "created_at": row.created_at.isoformat() + "Z"}
+                {
+                    "id": row.id,
+                    "status": row.status,
+                    "experiment_type": row.experiment_type,
+                    "dataset_version": row.dataset_version,
+                    "created_at": row.created_at.isoformat() + "Z",
+                }
                 for row in rows
             ]
 

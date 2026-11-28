@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "method": "In-process TestClient on clean installed Python environment and curated ZIP source; no separate listening process started",
+  "checks": 10,
+  "canonical_positions": 454,
+  "cohort": 109,
+  "source": "C:\\Users\\Admin\\Desktop\\DeFiStress-product-v41-QA\\curated-4ce3f0d\\DeFiStress\\backend\\__init__.py",
+  "blocked_check": "Separate clean backend process8112 start rejected by automatic approval review; not retried"
+}
