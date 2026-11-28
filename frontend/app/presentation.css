@@ -144,6 +144,8 @@ pre { background: #eef3f7; color: #304b64; border-color: var(--border); }
 .warningBadge.high { background: #fde9eb; color: #932b39; border-color: #edbcc1; }
 .warningBadge.abstain, .warningBadge.unknown, .executionStatus.abstain { background: #eaf0f5; color: #435b71; border-color: #c3d4e0; }
 @media (max-width: 1100px) { .presentationTiles { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 1500px) { .metricGrid.wide { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 720px) { .metricGrid.wide { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 720px) { .presentationTiles { grid-template-columns: 1fr; } .scenarioPresets { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 1050px) { .content, .productHome, .topbar { padding-inline: 20px; } }
 @media (max-width: 950px) { .graphPresentation { grid-template-columns: 1fr; } }
