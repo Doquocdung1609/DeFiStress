@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ProductNavigation, WorkflowStepper } from "../ProductNavigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type {
@@ -26,7 +27,7 @@ import {
   StressFanChart,
 } from "./TerraCharts";
 
-const nav = [
+/* const nav = [
   ["overview", "Overview"],
   ["historical-data", "Historical Data"],
   ["historical-fit", "Historical Fit"],
@@ -41,7 +42,7 @@ const nav = [
   ["model-lab", "Advanced · Model Lab"],
   ["replay", "Advanced · Strict Replay"],
   ["ablation", "Advanced · Ablation"],
-] as const;
+] as const; */
 
 const defaultRequest = {
   dataset_version: "terra_fixture_v1",
@@ -205,17 +206,7 @@ export function TerraDashboard({ section }: { section: string }) {
   const manifest = status?.datasets.find((dataset) => dataset.dataset_version === datasetVersion) ?? status?.datasets[0] ?? null;
   return (
     <div className="shell terraShell">
-      <aside className="sidebar terraSidebar">
-        <div className="brand"><span className="brandMark">DS</span><div><strong>DeFiStress</strong><small>HISTORICAL LAB</small></div></div>
-        <div className="caseSwitch" aria-label="Case study selector">
-          <span className="activeCase">Terra 2022</span>
-          <Link href="/overview">Aave V3</Link>
-        </div>
-        <nav>
-          {nav.map(([path, label]) => <Link key={path} href={`/terra/${path}`} className={section === path ? "active" : ""}><span className="navDot" />{label}</Link>)}
-        </nav>
-        <div className="sidebarFoot"><span className={`statusDot ${error ? "amber" : "green"}`} />API {error ? "attention" : "connected"}<small>Terra model 2.0</small></div>
-      </aside>
+      <ProductNavigation />
       <main>
         <header className="topbar terraTopbar">
           <div><p className="eyebrow">{["warning-lab", "exit-planner", "demo-runs"].includes(section) ? "TERRA · DEMO CONTROLS" : "TERRA CLASSIC · MAY 2022"}</p><h1>{title(section)}</h1></div>
@@ -224,7 +215,7 @@ export function TerraDashboard({ section }: { section: string }) {
         {error ? <div className="errorBanner"><strong>Research API error.</strong> {error}<button onClick={() => void load()}>Retry</button></div> : null}
         {busy && !status ? <div className="loading"><span />Loading cutoff-safe research state…</div> : null}
         {status && manifest ? (
-          <section className="content">
+          <section className="content"><WorkflowStepper kind="terra" />
             {["warning-lab", "exit-planner", "demo-runs"].includes(section) ? <div className="dataBanner fixture"><strong>SYNTHETIC / ILLUSTRATIVE DEMO</strong>Values entered here are user assumptions, not Terra 2022 observations.</div> : <div className="dataBanner partial"><strong>HISTORICAL DATA · READY WITH LIMITATIONS</strong>1,776 hourly rows are available. Missing DEX depth and LFG peg-defense remain explicitly unavailable.</div>}
             {section === "model-lab" || section === "replay" || section === "ablation" ? <div className="datasetToolbar">
               <label>

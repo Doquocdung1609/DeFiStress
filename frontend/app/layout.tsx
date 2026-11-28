@@ -3,12 +3,12 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "DeFiStress Lab",
-  description: "Historical Terra validation and contemporary Aave V3 stress research dashboard",
+  description: "Phòng mô phỏng rủi ro tài chính phi tập trung",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="vi">
       <body>{children}</body>
     </html>
   );

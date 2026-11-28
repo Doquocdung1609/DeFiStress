@@ -35,9 +35,11 @@ import {
   shouldShowMainnetBanner,
 } from "@/lib/snapshot-selection";
 import { formatHealthFactor, healthFactorStatus } from "@/lib/visualization";
+import { ProductNavigation, WorkflowStepper } from "./ProductNavigation";
+import { belowHealthLimit, compatibleRuns, savedRunIds, type SavedScenario } from "@/lib/product";
 import { ContagionGraph } from "./ContagionGraph";
 
-const nav = [
+/* const nav = [
   ["overview", "Overview"],
   ["positions", "Positions"],
   ["liquidity", "Liquidity"],
@@ -47,7 +49,7 @@ const nav = [
   ["compare", "Compare"],
   ["validation", "Validation"],
   ["provenance", "Provenance"],
-] as const;
+] as const; */
 
 type Liquidity = {
   pool: Record<string, unknown>;
@@ -290,14 +292,21 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
 
   const loadRun = useCallback(async (id: string) => {
     const current = await api<Run>(`/api/v1/runs/${id}`);
+    const scenarios = await api<SavedScenario[]>("/api/v1/scenarios");
+    const bound = scenarios.find(item => item.id === current.scenario_id);
+    if (!bound) throw new Error("Không tìm thấy cấu hình nguồn của lượt chạy. Không thể gắn kết quả với một snapshot khác.");
+    const source = await api<Snapshot>(`/api/v1/snapshots/${bound.snapshot_id}`);
+    await activateSnapshot(source, false);
     setRun(current);
+    setBusy(false);
     return current;
-  }, []);
+  }, [activateSnapshot]);
 
   useEffect(() => {
+    if (runId) return;
     const timer = window.setTimeout(() => void loadSnapshot(), 0);
     return () => window.clearTimeout(timer);
-  }, [loadSnapshot]);
+  }, [loadSnapshot, runId]);
 
   useEffect(() => {
     if (!runId) return;
@@ -330,7 +339,7 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
         method: "POST",
         body: JSON.stringify({ scenario_id: created.id, mode }),
       });
-      const ids = JSON.parse(window.localStorage.getItem("defi-run-ids") ?? "[]") as string[];
+      const ids = savedRunIds(window.localStorage.getItem("defi-run-ids"));
       window.localStorage.setItem("defi-run-ids", JSON.stringify([started.id, ...ids.filter((id) => id !== started.id)].slice(0, 12)));
       router.push(`/results/${started.id}`);
     } catch (cause) {
@@ -341,27 +350,7 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
 
   return (
     <div className="shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <span className="brandMark">DS</span>
-          <div><strong>DeFiStress</strong><small>LAB / RESEARCH</small></div>
-        </div>
-        <div className="caseSwitch" aria-label="Case study selector">
-          <Link href="/terra/overview">Terra 2022</Link>
-          <span className="activeCase">Aave V3</span>
-        </div>
-        <nav>
-          {nav.map(([path, label]) => (
-            <Link key={path} href={`/${path}`} className={section === path ? "active" : ""}>
-              <span className="navDot" />{label}
-            </Link>
-          ))}
-        </nav>
-        <div className="sidebarFoot">
-          <span className={`statusDot ${health ? "green" : "amber"}`} /> API {health ? "connected" : "status pending"}
-          <small>Model 0.1.0</small>
-        </div>
-      </aside>
+      <ProductNavigation />
       <main>
         <header className="topbar">
           <div>
@@ -384,8 +373,8 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
         )}
         {busy && !snapshot ? <Loading /> : null}
         {!busy || snapshot ? (
-          <section className="content">
-            <DataSourceSelector
+          <section className="content"><WorkflowStepper kind="aave" />
+            {!runId && <DataSourceSelector
               snapshots={snapshots}
               selectedId={snapshot?.id ?? null}
               health={health}
@@ -394,7 +383,7 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
               onCreateMainnet={createFreshMainnet}
               onUseFixture={useFixture}
               onImportArtifact={importMainnetArtifact}
-            />
+            />}
             {notice && <div className="noticeBanner" role="status">{notice}</div>}
             {activity && <div className="activityBanner"><span />{activity}</div>}
             {shouldShowFixtureBanner(snapshot?.mode ?? null) && (
@@ -409,7 +398,7 @@ export function Dashboard({ section, runId }: { section: string; runId?: string 
             {snapshot && section === "simulator" && <Simulator onRun={execute} busy={busy} />}
             {snapshot && section === "contagion" && <ContagionGraph snapshot={snapshot} />}
             {snapshot && section === "results" && <Results run={run} />}
-            {snapshot && section === "compare" && <Compare />}
+            {snapshot && section === "compare" && <Compare snapshotId={snapshot.id} />}
             {snapshot && section === "validation" && <Validation snapshot={snapshot} />}
             {snapshot && section === "provenance" && <Provenance snapshot={snapshot} />}
           </section>
@@ -544,17 +533,17 @@ function MainnetReadyState({ health }: { health: HealthStatus | null }) {
 
 function title(section: string) {
   return ({
-    overview: "System Overview",
-    positions: "Borrower Positions",
-    liquidity: "Liquidity Surface",
-    scenarios: "Scenario Builder",
-    simulator: "Cascade Simulator",
+    overview: "Trạng thái thị trường",
+    positions: "Danh mục người vay",
+    liquidity: "Thanh khoản thị trường",
+    scenarios: "Thiết lập kịch bản",
+    simulator: "Chạy mô phỏng",
     contagion: "Contagion Graph",
-    results: "Experiment Results",
-    compare: "Scenario Comparison",
-    validation: "Validation Evidence",
-    provenance: "Data Provenance",
-  } as Record<string, string>)[section] ?? "System Overview";
+    results: "Kết quả mô phỏng",
+    compare: "So sánh kịch bản",
+    validation: "Kiểm tra mô hình",
+    provenance: "Nguồn và truy xuất dữ liệu",
+  } as Record<string, string>)[section] ?? "Trạng thái thị trường";
 }
 
 function Loading() {
@@ -601,10 +590,10 @@ function HealthItem({ label, value, ok }: { label: string; value: string; ok: bo
 }
 
 function Positions({ positions, coverage }: { positions: Position[]; coverage: Snapshot["coverage"] }) {
-  const [limit, setLimit] = useState(1.2);
+  const [limit, setLimit] = useState<number|null>(1.2);
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<"hf" | "debt">("hf");
-  const filtered = positions.filter((p) => p.health_factor < limit && p.borrower_hash.includes(search.trim().toLowerCase())).sort((a, b) => sort === "debt" ? b.total_debt - a.total_debt : a.health_factor - b.health_factor);
+  const filtered = positions.filter((p) => belowHealthLimit(p.health_factor, limit) && p.borrower_hash.includes(search.trim().toLowerCase())).sort((a, b) => sort === "debt" ? b.total_debt - a.total_debt : a.health_factor - b.health_factor);
   const coverageItems = [
     ["Verified active borrowers", coverage.active_borrowers ?? coverage.positions_loaded ?? positions.length],
     ["WETH collateral borrowers", coverage.weth_collateral_borrowers ?? "—"],
@@ -615,7 +604,7 @@ function Positions({ positions, coverage }: { positions: Position[]; coverage: S
   return <>
     <div className="coverageStrip researchCoverage">{coverageItems.map(([label, value]) => <div key={String(label)}><span>{label}</span><strong>{String(value)}</strong></div>)}</div>
     <Panel title="Position cohort" eyebrow="PSEUDONYMIZED PUBLIC ADDRESSES">
-      <div className="controls"><label>HF threshold<select value={limit} onChange={(e) => setLimit(Number(e.target.value))}><option value={1.05}>Below 1.05</option><option value={1.1}>Below 1.10</option><option value={1.2}>Below 1.20</option><option value={10}>All</option></select></label><label>Order<select value={sort} onChange={(e) => setSort(e.target.value as "hf" | "debt")}><option value="hf">Lowest HF</option><option value="debt">Top debt</option></select></label><label>Search<input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="borrower-…" /></label></div>
+      <div className="controls"><label>HF threshold<select value={limit ?? "all"} onChange={(e) => setLimit(e.target.value === "all" ? null : Number(e.target.value))}><option value={1.05}>Below 1.05</option><option value={1.1}>Below 1.10</option><option value={1.2}>Below 1.20</option><option value="all">Tất cả</option></select></label><label>Order<select value={sort} onChange={(e) => setSort(e.target.value as "hf" | "debt")}><option value="hf">Lowest HF</option><option value="debt">Top debt</option></select></label><label>Search<input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="borrower-…" /></label></div>
       <div className="tableWrap"><table><thead><tr><th>Borrower</th><th>Health Factor</th><th>WETH collateral</th><th>USDC debt</th><th>Liquidation price</th><th>Distance</th><th>Debt share</th></tr></thead><tbody>{filtered.map((p) => { const status = healthFactorStatus(p.health_factor); const label = status === "liquidation-threshold" ? (p.health_factor < 1 ? "Eligible for review" : "At threshold") : status === "low-buffer" ? "Low buffer" : status === "relative-buffer" ? "Relative buffer" : "Not available"; return <tr key={p.borrower_hash}><td><code>{p.borrower_hash}</code></td><td><span className={`hf ${status === "liquidation-threshold" ? "danger" : status === "low-buffer" ? "warn" : status === "relative-buffer" ? "ok" : "unknown"}`} title="HF below 1 is eligible for liquidation review; it does not mean a liquidation was executed.">{formatHealthFactor(p.health_factor)}</span><small className="hfNote">{label}</small></td><td>{p.collateral_weth.toFixed(3)}</td><td>{money(p.debt_usdc)}</td><td>{money(p.liquidation_price)}</td><td>{percent(p.distance_to_liquidation)}</td><td>{percent(p.debt_share)}</td></tr>; })}</tbody></table></div>
     </Panel>
     <Panel title="Filtered Health Factor distribution" eyebrow={`${filtered.length} POSITIONS`}><Chart><BarChart data={hfHistogram(filtered)}><CartesianGrid strokeDasharray="3 3" stroke="#1b3553" /><XAxis dataKey="bin" stroke="#7590aa" /><YAxis stroke="#7590aa" allowDecimals={false} /><Tooltip contentStyle={tooltipStyle} /><Bar dataKey="count" fill="#31d4e8" radius={[4, 4, 0, 0]} /></BarChart></Chart></Panel>
@@ -672,22 +661,25 @@ function MonteCarloResults({ run }: { run: Run }) {
   </>;
 }
 
-function Compare() {
+function Compare({snapshotId}: {snapshotId:string}) {
   const [runs, setRuns] = useState<Run[]>([]);
   const [comparison, setComparison] = useState<{ runs: Array<{ run_id: string; metrics: Record<string, number | null>; delta_vs_first: Record<string, number | null> }> } | null>(null);
+  const [selected, setSelected] = useState<string[]>([]);
   const [message, setMessage] = useState("");
   useEffect(() => {
-    const ids = JSON.parse(window.localStorage.getItem("defi-run-ids") ?? "[]") as string[];
-    void Promise.all(ids.slice(0, 8).map((id) => api<Run>(`/api/v1/runs/${id}`))).then((items) => setRuns(items.filter((item) => item.status === "COMPLETE" && !item.result?.monte_carlo).slice(0, 4))).catch((error: Error) => setMessage(error.message));
-  }, []);
+    const ids = savedRunIds(window.localStorage.getItem("defi-run-ids"));
+    void Promise.all([api<SavedScenario[]>("/api/v1/scenarios"), Promise.allSettled(ids.map(id=>api<Run>(`/api/v1/runs/${id}`)))]).then(([scenarios, outcomes])=> {
+      setRuns(compatibleRuns(outcomes.flatMap(x=>x.status==="fulfilled" ? [x.value] : []),scenarios,snapshotId));
+    }).catch((error: Error)=>setMessage(error.message));
+  }, [snapshotId]);
   async function compare() {
-    if (runs.length < 2) return setMessage("Create at least two runs from the same snapshot.");
+    if (selected.length < 2 || selected.length > 4 || selected.some(id=>!runs.some(r=>r.id===id))) return setMessage("Chọn từ 2 đến 4 lượt hoàn thành thuộc nguồn dữ liệu đang xem.");
     try {
-      setComparison(await api("/api/v1/runs/compare", { method: "POST", body: JSON.stringify({ run_ids: runs.slice(0, 4).map((run) => run.id) }) }));
+      setComparison(await api("/api/v1/runs/compare", { method: "POST", body: JSON.stringify({ run_ids: selected }) }));
       setMessage("");
     } catch (error) { setMessage(error instanceof Error ? error.message : "Comparison failed."); }
   }
-  return <Panel title="Compare 2–4 completed runs" eyebrow="SAME SNAPSHOT REQUIRED"><div className="runChips">{runs.map((item) => <span key={item.id}>{item.id.slice(0, 8)} · {item.status}</span>)}</div><button className="primary" onClick={() => void compare()}>Compare recent runs</button>{message && <p className="inlineError">{message}</p>}{comparison && <div className="tableWrap"><table><thead><tr><th>Run</th><th>Liquidated</th><th>Amplification</th><th>Bad debt</th><th>Depth</th></tr></thead><tbody>{comparison.runs.map((item) => <tr key={item.run_id}><td>{item.run_id.slice(0, 8)}</td><td>{money(item.metrics.total_liquidated_debt)}</td><td>{item.metrics.cascade_amplification?.toFixed(2) ?? "—"}</td><td>{money(item.metrics.bad_debt)}</td><td>{item.metrics.cascade_depth}</td></tr>)}</tbody></table></div>}</Panel>;
+  return <Panel title="Chọn 2–4 lượt chạy cùng nguồn dữ liệu" eyebrow="SAME SNAPSHOT REQUIRED"><div className="runChips">{runs.map((item) => <label key={item.id}><input type="checkbox" checked={selected.includes(item.id)} onChange={e=>setSelected(e.target.checked ? [...selected,item.id] : selected.filter(id=>id!==item.id))}/>{String(item.result?.scenario?.name ?? item.id.slice(0,8))} · Hoàn thành</label>)}</div><button className="primary" onClick={() => void compare()}>So sánh các lượt đã chọn</button>{message && <p className="inlineError">{message}</p>}{comparison && <div className="tableWrap"><table><thead><tr><th>Run</th><th>Liquidated</th><th>Amplification</th><th>Bad debt</th><th>Depth</th></tr></thead><tbody>{comparison.runs.map((item) => <tr key={item.run_id}><td>{item.run_id.slice(0, 8)}</td><td>{money(item.metrics.total_liquidated_debt)}</td><td>{item.metrics.cascade_amplification?.toFixed(2) ?? "—"}</td><td>{money(item.metrics.bad_debt)}</td><td>{item.metrics.cascade_depth}</td></tr>)}</tbody></table></div>}</Panel>;
 }
 
 function Validation({ snapshot }: { snapshot: Snapshot }) {

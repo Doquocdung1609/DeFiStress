@@ -150,3 +150,28 @@ main { min-width: 0; }
   .shell { display: block; }.sidebar { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--border); }.brand { padding-bottom: 12px; }.sidebar nav { grid-template-columns: repeat(4,1fr); }.terraSidebar nav { grid-template-columns: repeat(3,1fr); }.caseSwitch { max-width: 340px; display: grid; }.caseSwitch a, .caseSwitch span { font-size: 10px; }.topbar { padding: 20px; display: block; }.headerMeta { margin-top: 12px; flex-wrap: wrap; }.content { padding: 20px; }.twoCol, .scenarioLayout, .healthRow, .validationGrid, .formGrid { grid-template-columns: 1fr; }.metricGrid, .metricGrid.wide { grid-template-columns: 1fr 1fr; }.sourceGrid, .cohortGrid, .contributionGrid { grid-template-columns: 1fr; }.coverageStrip { grid-template-columns: repeat(2, 1fr); }.sectionLead { display: block; }.blockRef { text-align: left; margin-top: 12px; }.eventList > div { grid-template-columns: 70px 1fr; }.eventList code, .eventList b { display: none; }
   .layerGrid, .parameterGrid, .comparisonCallout { grid-template-columns: 1fr; }.comparisonCallout b { transform: rotate(90deg); text-align: center; }.snapshotOptions, .mainnetBanner, .coverageStrip.researchCoverage { grid-template-columns: 1fr; }.mainnetBanner > div:first-child { grid-column: auto; }.mainnetBanner > p { grid-column: auto; }.networkKpis { grid-template-columns: 1fr 1fr; }.networkToolbar { display: grid; }.networkToolbar select { min-width: 0; width: 100%; }.networkAnalysis { grid-template-columns: 1fr; }.warningModelGrid, .exitMetricGrid { grid-template-columns: 1fr; }.fillHeading, .fillLegend { align-items: flex-start; }
 }
+
+/* V4.1 shared product navigation and readable entry experience. */
+.productSidebar {width:240px;background:#081626;}
+.productSidebar nav details {padding:8px 0;}
+.productSidebar summary {cursor:pointer;padding:12px;font-size:15px;font-weight:600;color:#EAF5FF;}
+.productSidebar details a {font-size:14px;padding-left:22px;}
+.productSidebar .brand small {font-size:12px;letter-spacing:0;text-transform:none;}
+.productFoot {font-size:12px;color:#aac0d2;padding:18px;line-height:1.8;}
+.productHome {padding:48px;max-width:1440px;}
+.productHome h1 {font-size:36px;max-width:860px;line-height:1.25;}
+.productIntro {font-size:18px;color:#b9cede;max-width:850px;line-height:1.7;}
+.caseCards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:32px 0;}
+.caseCards article,.demoInvite {padding:28px;border:1px solid #244B65;border-radius:18px;background:#0D2033;}
+.caseCards article>span {color:#31D4E8;font-size:13px;letter-spacing:.06em;}
+.caseCards h2 {font-size:26px;line-height:1.3;}
+.caseCards p,.caseCards li,.demoInvite p {font-size:16px;line-height:1.7;color:#bdcfdd;}
+.caseCards ol {padding-left:22px;margin-bottom:30px;}
+.productHome a.primary {display:inline-block;padding:13px 20px;border-radius:9px;background:#31D4E8;color:#081626;font-weight:700;}
+.demoInvite {margin:24px 0;}
+.workflowSteps {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px;}
+.workflowSteps a {flex:1;min-width:150px;padding:13px;border:1px solid #244B65;border-radius:10px;font-size:14px;}
+.workflowSteps a[aria-current] {border-color:#31D4E8;background:#123147;}
+.workflowSteps span {display:block;color:#31D4E8;margin-bottom:6px;}
+.guidedList li {padding:12px 18px;border-bottom:1px solid #244B65;}
+@media(max-width:900px){.caseCards{grid-template-columns:1fr}.productHome{padding:24px}.productHome h1{font-size:28px}.productSidebar{width:auto}.workflowSteps a{min-width:130px}}

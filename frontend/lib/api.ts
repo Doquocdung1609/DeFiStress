@@ -1,4 +1,4 @@
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8100";
 
 export type Snapshot = {
   id: string;
@@ -95,6 +95,7 @@ export type Position = {
 
 export type Run = {
   id: string;
+  scenario_id?: string;
   seed: number;
   status: "PENDING" | "RUNNING" | "COMPLETE" | "FAILED";
   progress_percent: number;
