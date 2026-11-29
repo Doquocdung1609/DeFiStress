@@ -1,4 +1,41 @@
+"use client";
+
 import Link from "next/link";
 import { ProductNavigation } from "../components/ProductNavigation";
-const steps=[["/overview","Chọn nguồn dữ liệu","Kiểm tra nhãn nguồn, giá WETH và mức an toàn khoản vay."],["/scenarios","Tạo cú sốc thị trường","Chọn cấu hình, chạy mô phỏng và đọc kết quả đúng lượt."],["/compare","So sánh kịch bản","Nhấn Chạy và so sánh ba kịch bản để tạo ba lượt mới trên cùng snapshot."],["/contagion","Khám phá mạng lưới","Phân biệt liên kết mô hình với sự kiện lịch sử."],["/terra/historical-data","Khám phá Terra","Đọc diễn biến lịch sử trước khi thử giả định."],["/terra/historical-fit","Tái dựng diễn biến","Đối chiếu giá thực tế, sai số và cơ chế phát hành LUNA."],["/terra/early-warning","Cảnh báo lịch sử","So sánh hồi cứu và Cutoff-Safe; đọc thời điểm cảnh báo sớm hoặc muộn."],["/terra/warning-lab","Thử cảnh báo B0–B3","Chọn tình huống giả định, sau đó mở phương án thoát vị thế."],["/terra/stress-test","Mô phỏng khủng hoảng","Chọn preset và chạy 30 lượt demo; kết quả gắn với cấu hình đã chạy."],["/terra/exit-planner","Phương án thoát vị thế","Thử khả năng bán một phần hoặc toàn bộ, xem tiền ròng và phần còn lại."],["/saved-results","Mở lại và xuất kết quả","Chọn lượt chạy đã lưu và tải ZIP."]];
-export default function Demo(){return <div className="shell"><ProductNavigation/><main className="productHome"><h1>Trình diễn trong 4–6 phút</h1><p>Đi theo các bước dưới đây; các phép tính vẫn sử dụng backend hiện có.</p><ol className="guidedList">{steps.map(([href,title,body])=><li key={href}><h2><Link href={href}>{title} →</Link></h2><p>{body}</p></li>)}</ol></main></div>}
+
+const stages = [
+  ["/overview", "Aave: trạng thái thị trường", "Chọn snapshot và đọc mức an toàn khoản vay."],
+  ["/scenarios", "Thiết lập và chạy", "Tạo cú sốc, chạy mô phỏng và đọc kết quả."],
+  ["/compare", "So sánh và phát lại", "So sánh các lượt cùng snapshot và mở mạng lưới."],
+  ["/terra/historical-data", "Terra: lịch sử và tái dựng", "Quan sát UST, LUNA và đối chiếu với mô hình."],
+  ["/terra/early-warning", "Cảnh báo và stress", "Đọc cảnh báo hồi cứu, thử B0–B3 và mô phỏng khủng hoảng."],
+  ["/terra/exit-planner", "Thoát vị thế và lưu", "Ước tính tiền thu ròng và tải kết quả ZIP."],
+] as const;
+
+function beginGuide() {
+  sessionStorage.setItem("defi-guide", "on");
+  sessionStorage.removeItem("defi-guide-run");
+  sessionStorage.removeItem("defi-guide-warning");
+}
+
+export default function Demo() {
+  return <div className="shell">
+    <ProductNavigation />
+    <main className="productHome">
+      <h1>Trình diễn DeFiStress</h1>
+      <section className="presentationHero">
+        <p className="eyebrow">Trình diễn có hướng dẫn</p>
+        <h2>Từ cú sốc đến phản ứng dây chuyền</h2>
+        <p>Sáu chặng để quan sát một lượt mô phỏng Aave–Uniswap và khám phá ca lịch sử Terra.</p>
+        <Link className="primary" href="/overview" onClick={beginGuide}>Bắt đầu chặng 1 →</Link>
+      </section>
+      <div className="presentationTiles">
+        {stages.map(([href, title, description], index) => <article className="panel" key={href}>
+          <p className="eyebrow">Chặng {index + 1}</p>
+          <h3>{title}</h3><p>{description}</p>
+          <Link className="secondaryLink" href={href} onClick={beginGuide}>Mở chặng →</Link>
+        </article>)}
+      </div>
+    </main>
+  </div>;
+}

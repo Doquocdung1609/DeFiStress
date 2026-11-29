@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ContagionEdge, ContagionFrame, ContagionGraph as GraphData, Snapshot } from "@/lib/api";
 import { API_URL, api } from "@/lib/api";
 import {
+  compactGraphAmount,
   formatUsd,
   frameImpactRatio,
   graphBadge,
@@ -158,12 +159,12 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
         <NetworkKpi label="Cascade depth" value={String(graph.graph_metadata.cascade_depth ?? 0)} detail="saved run metric" />
         <NetworkKpi label="Structural bridge" value={bridgeLabel} detail="deterministic betweenness rule" />
         </>}<NetworkKpi label="Bước đang xem" value={frame.wave===0?"Ban đầu":`Vòng ${frame.wave}`} detail={`${frame.liquidation_event_count} sự kiện thanh lý`} />
-        <NetworkKpi label="Nợ thanh lý trong vòng" value={formatUsd(frame.liquidation_volume_usd)} detail={`${formatUsd(totalLiquidated)} tổng`} />
-        <NetworkKpi label="WETH bán thanh lý" value={frame.forced_weth.toFixed(4)} detail="Khối lượng từ sự kiện mô phỏng" />
-        <NetworkKpi label="Tác động giá DEX" value={`${(currentImpact * 100).toFixed(2)}%`} detail="Giá đầu/cuối vòng" />
+        <NetworkKpi label="Nợ thanh lý trong vòng (USD tương đương)" value={formatUsd(frame.liquidation_volume_usd)} detail={`${formatUsd(totalLiquidated)} toàn lượt`} />
+        <NetworkKpi label="WETH bán thanh lý" value={frame.forced_weth.toLocaleString("vi-VN", { maximumFractionDigits: 4 })} detail="Khối lượng từ sự kiện mô phỏng" />
+        <NetworkKpi label="Tác động giá DEX" value={currentImpact.toLocaleString("vi-VN", { style: "percent", maximumFractionDigits: 2 })} detail="Giá đầu/cuối vòng" />
       </div>
 
-      <section className="networkPanel" aria-label="Contagion network visualization">
+      <section className="networkPanel" aria-label="Mạng lưới Aave và Uniswap">
         <div className="networkToolbar">
           <label>
             Nguồn lượt chạy
@@ -179,7 +180,7 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
               {options.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
             </select>
           </label>
-          <label>
+          {advanced && <><label>
             Lọc quan hệ
             <select value={relationFilter} onChange={(event) => setRelationFilter(event.target.value as RelationFilter)}>
               {RELATION_FILTERS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
@@ -192,17 +193,17 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
           <label className="toggleControl">
             <input type="checkbox" checked={showFuture} onChange={(event) => setShowFuture(event.target.checked)} />
             Mở rộng khái niệm
-          </label>
+          </label></>}
         </div>
 
         {showFuture ? (
           <div className="conceptualBanner"><strong>Chỉ là mở rộng khái niệm.</strong> Compound, Maker và Curve chưa có dữ liệu thực thi trong mô hình.</div>
         ) : null}
 
-        <button onClick={()=>setAdvanced(!advanced)}>{advanced ? "Xem đơn giản" : "Phân tích mạng nâng cao"}</button><p>Giá DEX phản hồi vào HF theo chính sách định giá giả định. Đây không phải oracle Aave thực tế. Nhấn cạnh để xem quan hệ và bằng chứng.</p><div className={`networkCanvas ${advanced?"advanced":"simple"}`}>
+        <button aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>{advanced ? "Xem đơn giản" : "Phân tích mạng nâng cao"}</button><div className={`graphPresentation ${advanced ? "advanced" : ""}`}><div className={`networkCanvas ${advanced ? "advanced" : "simple"}`}>
           <svg viewBox="0 0 980 590" role="img" aria-labelledby="network-title network-description">
-            <title id="network-title">Aave and Uniswap contagion multigraph</title>
-            <desc id="network-description">Directed evidence pathways connecting protocols, assets, and optional agent roles.</desc>
+            <title id="network-title">Mạng lưới lây lan giữa Aave và Uniswap</title>
+            <desc id="network-description">Liên kết có hướng giữa giao thức, tài sản và tác nhân.</desc>
             <defs>
               <marker id="network-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
                 <path d="M 0 0 L 10 5 L 0 10 z" />
@@ -234,6 +235,8 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
         </div>
 
         <Playback frame={frame} frames={frames} frameIndex={frameIndex} playing={playing} onFrame={setFrameIndex} onPlay={setPlaying} />
+        </div>
+        <p className="noticeBanner">Giá DEX ảnh hưởng đến HF qua chính sách định giá giả định của mô hình. Nhấn cạnh để xem bằng chứng của liên kết.</p>
       </section>
 
       {selectedEdge ? <EdgeEvidence edge={selectedEdge} onClose={() => setSelectedEdge(null)} /> : null}
@@ -326,6 +329,7 @@ function Playback({
 }) {
   return (
     <div className="playbackControls">
+      <h3>Phát lại từng vòng</h3>
       <div className="playbackButtons">
         <button type="button" onClick={() => { onPlay(false); onFrame(Math.max(0, frameIndex - 1)); }} disabled={frameIndex === 0}>Bước trước</button>
         <button type="button" onClick={() => onPlay(!playing)} disabled={frames.length < 2}>{playing ? "Tạm dừng" : "Phát lại"}</button>
@@ -336,6 +340,7 @@ function Playback({
         Bước phát lại {frameIndex} / {frames.length - 1}
         <input type="range" min="0" max={Math.max(frames.length - 1, 0)} value={frameIndex} onChange={(event) => { onPlay(false); onFrame(Number(event.target.value)); }} />
       </label>
+      <p>Giá giảm → HF giảm → xét thanh lý → bán WETH → tác động lên DEX. Vòng sau chỉ phát sinh nếu phản hồi định giá làm vị thế mất an toàn và tác nhân có thể thực thi.</p>
       <div className="pathNarrative">
         <strong>{frame.wave===0?"Trạng thái ban đầu":`Vòng thanh lý ${frame.wave}`}</strong>
         <span>{frame.wave===0?"Trạng thái trước khi xét thanh lý trong mô hình.":`Vòng ${frame.wave}: ${frame.liquidation_event_count} sự kiện, ${formatUsd(frame.liquidation_volume_usd)} nợ được thanh lý và ${frame.forced_weth.toFixed(4)} WETH bán qua pool. ${frames.length===2?"Lượt này không có vòng thanh lý thứ hai.":""}`}</span>
@@ -441,38 +446,28 @@ function formatMetric(value: number | null | undefined): string {
 }
 
 function nodeMetric(nodeId: string, metrics: Record<string, number | string | boolean | null>): string {
-  if (nodeId === "asset:weth") return shortMoney(Number(metrics.oracle_price_usd ?? 0));
-  if (nodeId === "asset:usdc") return `${shortMoney(Number(metrics.modeled_debt_usdc ?? 0))} nợ`;
+  if (nodeId === "asset:weth") return compactGraphAmount(metrics.oracle_price_usd, "USD");
+  if (nodeId === "asset:usdc") return `${compactGraphAmount(metrics.modeled_debt_usdc, "USDC")} nợ`;
   if (nodeId === "protocol:aave-v3") return `${Number(metrics.weth_usdc_cohort ?? 0).toLocaleString()} vị thế trong tuyến`;
-  if (nodeId === "protocol:uniswap-v3") return `Độ sâu −2% ${shortMoney(Number(metrics.depth_usdc_2pct ?? 0))}`;
+  if (nodeId === "protocol:uniswap-v3") return `Độ sâu −2% ${compactGraphAmount(metrics.depth_usdc_2pct, "USDC")}`;
   if (nodeId === "agent:borrower-cohort") return `${Number(metrics.active_borrowers ?? 0).toLocaleString()} người vay`;
   return nodeId === "market:reference" ? "Giá ngoại sinh" : "Theo cấu hình kịch bản";
 }
 
 function edgeMetric(edge: ContagionEdge): string {
   const raw = edge.raw_value;
-  if ("execution_value_usd" in raw) return shortMoney(Number(raw.execution_value_usd));
+  if ("execution_value_usd" in raw) return compactGraphAmount(raw.execution_value_usd, "USD");
   if ("price_impact_ratio" in raw) return `${(Number(raw.price_impact_ratio) * 100).toFixed(2)}%`;
-  if ("model_attributed_liquidated_debt_usd" in raw) return shortMoney(Number(raw.model_attributed_liquidated_debt_usd));
-  if ("weth_collateral_usd" in raw) return shortMoney(Number(raw.weth_collateral_usd));
-  if ("usdc_debt_usd" in raw) return shortMoney(Number(raw.usdc_debt_usd));
+  if ("model_attributed_liquidated_debt_usd" in raw) return compactGraphAmount(raw.model_attributed_liquidated_debt_usd, "USD");
+  if ("weth_collateral_usd" in raw) return compactGraphAmount(raw.weth_collateral_usd, "USD");
+  if ("usdc_debt_usd" in raw) return compactGraphAmount(raw.usdc_debt_usd, "USD");
   if ("sampled_debt_usd" in raw) return `${Number(raw.active_borrowers ?? 0).toLocaleString()} positions`;
-  if ("executable_depth_usdc_2pct" in raw) return `depth ${shortMoney(Number(raw.executable_depth_usdc_2pct))}`;
-  if ("debt_repaid_usd" in raw) return shortMoney(Number(raw.debt_repaid_usd));
+  if ("executable_depth_usdc_2pct" in raw) return compactGraphAmount(raw.executable_depth_usdc_2pct, "USDC");
+  if ("debt_repaid_usd" in raw) return compactGraphAmount(raw.debt_repaid_usd, "USD");
   if ("recovery_ratio" in raw) return `${(Number(raw.recovery_ratio) * 100).toFixed(1)}% recovered`;
   return edge.active ? edge.normalized_strength.toFixed(2) : "inactive";
 }
 
 function shortRelation(relation: string): string {
   return ({COLLATERAL_EXPOSURE:"Tài sản thế chấp",REVALUATION_CHANNEL:"Kênh định giá giả định",DEBT_EXPOSURE:"Khoản nợ USDC",BORROWER_POSITION_EXPOSURE:"Danh mục người vay",LIQUIDATION_ROUTE:"Tuyến WETH/USDC",EXECUTION_PRICE_CHANNEL:"Kênh tác động giá",LIQUIDATION_EXECUTION:"Thực thi thanh lý mô phỏng",ARBITRAGE_STABILIZATION:"Điều chỉnh giá arbitrage giả định",REFERENCE_PRICE_LINK:"Giá tham chiếu ngoại sinh",LIQUIDATION_FLOW:"Dòng bán WETH thanh lý",EXECUTION_PRICE_IMPACT:"Tác động giá bán thanh lý"} as Record<string,string>)[relation]??relation.replaceAll("_"," ").toLowerCase();
-}
-
-function shortMoney(value: number): string {
-  if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
 }

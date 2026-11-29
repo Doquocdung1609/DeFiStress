@@ -17,6 +17,6 @@ describe("Terra presentation dashboard", () => {
     const historicalEnd = dashboard.indexOf("function HistoricalFitScreen");
     const historicalPage = dashboard.slice(historicalStart, historicalEnd);
     expect(historicalPage).not.toContain("Fixture cohort");
-    expect(historicalPage).toContain("MISSING EARLIER");
+    expect(historicalPage).toContain("thiếu dữ liệu trước đó");
   });
 });

@@ -1,0 +1,152 @@
+/* V4.3 presentation palette and layout, shared across product and research routes. */
+:root {
+  color-scheme: light;
+  --bg: #eef3f7;
+  --panel: #fff;
+  --panel-2: #f4f7fa;
+  --border: #dce6ef;
+  --muted: #65778b;
+  --text: #172d46;
+  --cyan: #087e78;
+  --purple: #6955d9;
+  --amber: #a55f0c;
+  --red: #b63b49;
+  --green: #08796b;
+}
+body { background: var(--bg); font-size: 15px; font-variant-numeric: tabular-nums; }
+a, .content a { color: var(--cyan); text-underline-offset: 3px; }
+.sidebar.productSidebar { width: auto; background: #10263c; color: #eaf3fa; overflow-y: auto; }
+.productSidebar .brand { color: #fff; }
+.productSidebar .brandMark { background: #31dbc9; color: #10263c; border: 0; border-radius: 12px; flex: 0 0 42px; }
+.productSidebar .brand small { color: #a5bdd0; }
+.productSidebar nav a, .productSidebar summary { color: #d5e3ec; }
+.productSidebar nav a { line-height: 1.25; }
+.productSidebar summary { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: #a5bdd0; }
+.productSidebar nav a:hover, .productSidebar nav a.active { background: #21495b; color: #6df0df; border-color: transparent; }
+.productSidebar .presentationProgress { color: var(--text); }
+.productSidebar .presentationProgress a { color: var(--cyan); }
+.topbar, .terraTopbar { background: var(--bg); padding: 24px 32px 16px; min-height: 82px; border-color: var(--border); }
+.topbar h1 { font-size: clamp(29px, 2.2vw, 34px); }
+.content, .productHome { padding: 20px 32px 40px; width: 100%; max-width: 1600px; margin-inline: auto; }
+.workflowSteps { margin-bottom: 16px; }
+.workflowSteps a { background: #e3ebf2; border-color: transparent; color: #435b71; font-size: 13px; min-width: 130px; padding: 9px; }
+.workflowSteps a:hover, .workflowSteps a[aria-current] { background: #d8f4ef; color: #086b63; border-color: #94d6cd; }
+.workflowSteps span { background: #d2dfe9; color: #314d66; margin: 0; border-radius: 50%; display: grid; place-items: center; min-width: 25px; height: 25px; }
+.workflowSteps a[aria-current] span { background: #087e78; color: #fff; }
+.panel, .metricCard, .networkPanel, .networkKpis article, .layerCard, .sourceCard,
+.caseCards article, .demoInvite, .parameterGrid > div, .contributionGrid div, .comparisonCallout > div {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 3px 9px #20364c05;
+}
+.panel, .metricCard { min-width: 0; }
+.panel h2, .caseCards h2 { font-size: 19px; }
+.metricCard strong { font-size: clamp(24px, 2vw, 30px); overflow-wrap: anywhere; }
+.metricCard p { font-size: 12px; letter-spacing: 0; text-transform: none; margin-bottom: 8px; }
+.metricCard small { color: var(--muted); font-size: 12px; }
+.metricCard::before { background: #cde7e3; }
+.networkKpis strong { color: var(--text); font-size: 24px; }
+.networkKpis span, .networkKpis small { color: var(--muted); font-size: 12px; }
+button, input:not([type="range"]):not([type="checkbox"]), select, .snapshotOption,
+.datasetToolbar select, .networkToolbar select { background: var(--panel); color: var(--text); border-color: #c3d4e0; }
+button.selected, .snapshotOption.selected { background: #def3ef; border-color: #80cfc3; color: #086b63; }
+button.primary, a.primary, .productHome a.primary { background: #087e78; color: white; border-color: #087e78; border-radius: 8px; font-weight: 700; }
+a.primary { display: inline-flex; padding: 10px 14px; text-decoration: none; }
+input[type="range"], input[type="checkbox"], progress { accent-color: #0d9488; }
+.errorBanner { background: #fde9eb; border-color: #edbcc1; color: #932b39; }
+.noticeBanner, .activityBanner, .researchWarning, .networkEvidenceBanner, .dataBanner { background: #e3f3ef; color: #315d5a; border-color: #bce3da; }
+.modeBadge.real, .modeBadge.real_historical { background: #e2f4ef; color: #086b63; border-color: #bce3da; }
+.modeBadge.cached, .modeBadge.configured { background: #eeebfb; color: #5142a8; border-color: #cec4ef; }
+.modeBadge.fixture, .modeBadge.partial, .modeBadge.quality_warning, .fixtureBanner, .eventStrip span { background: #fff3df; color: #80521a; border-color: #ecd2a7; }
+.modeBadge.unavailable { background: #fde9eb; color: #932b39; border-color: #edbcc1; }
+.tableWrap { overflow: auto; }
+table { color: var(--text); font-size: 13px; }
+thead, th { background: #eaf0f5; color: #435b71; }
+td, th { border-color: var(--border); }
+tbody tr:hover { background: #f2f8fa; }
+pre { background: #eef3f7; color: #304b64; border-color: var(--border); }
+.networkCanvas { background: #f7fafc; border-color: var(--border); }
+.networkNode rect { fill: #e2f4ef; stroke: #76b9b0; }
+.networkNode.asset rect { fill: #eeebfb; stroke: #9786dc; }
+.networkNode.agent_role rect { fill: #e9f2fa; stroke: #8aaecb; }
+.networkNode.reference_market rect { fill: #fff1dd; stroke: #d7a968; }
+.networkNode text, .futureNodes text { fill: #172d46; }
+.networkNode .nodeType, .networkNode .nodeEvidence { fill: #526d84; }
+.networkNode .nodeMetric { fill: #087e78; }
+.networkEdge text { fill: #304b64; }
+.recharts-cartesian-axis-tick-value { fill: #52677d; }
+.recharts-cartesian-grid line { stroke: #dce6ef; }
+.recharts-tooltip-wrapper { color: var(--text); }
+.caseCards { gap: 16px; margin: 16px 0; }
+.caseCards p, .caseCards li, .demoInvite p, .productIntro { color: var(--muted); }
+.presentationHero { background: linear-gradient(110deg,#10263c,#153c49); border-radius: 14px; padding: clamp(24px,4vw,48px); color: #fff; }
+.presentationHero h1 { margin: 8px 0 12px; line-height: 1.12; }
+.presentationHero .eyebrow { color: #8be8da; }
+.presentationHero p { color: #d6e6ec; max-width: 62ch; }
+.homeHero { display: grid; grid-template-columns: 1fr minmax(180px,300px); align-items: center; gap: 24px; }
+.heroRisk { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; align-items: center; text-align: center; }
+.heroRisk span, .heroRisk strong { border: 1px solid #52808e; border-radius: 8px; padding: 10px 4px; background: #ffffff0a; font-size: 13px; }
+.heroRisk strong { grid-column: 2; grid-row: 1 / span 2; border-color: #66c9bf; color: #b0f3e9; }
+.homeMechanism { min-height: 165px; display: grid; align-content: center; }
+.caseCards article > span { color: #396279; }
+.caseCards article .primary { justify-self: start; }
+.productHome .presentationHero .primary { background: #31dbc9; color: #10263c; }
+.presentationFlow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0; }
+.presentationFlow span { padding: 8px 12px; border-radius: 8px; background: #e8f3f4; color: #24485b; font-weight: 650; }
+.homeTrend { height: 165px; }
+.graphPresentation { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(240px,1fr); gap: 16px; align-items: stretch; margin-block: 14px; }
+.graphPresentation.advanced { grid-template-columns: 1fr; }
+.graphPresentation:not(.advanced) .networkCanvas svg { min-width: 0; max-height: none; }
+.graphPresentation .playbackControls { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 16px; border: 1px solid var(--border); border-radius: 10px; background: #f4f7fa; }
+.graphPresentation .playbackControls button { flex: 1; }
+.networkToolbar .toggleControl { color: var(--muted); border-color: var(--border); }
+.presentationTiles { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin-block: 16px; }
+.presentationTiles .panel { margin: 0; }
+.presentationTiles h2, .presentationTiles h3 { margin: 0 0 10px; }
+.presentationTiles li + li { margin-top: 10px; }
+.presentationNumber { font-size: clamp(26px,3vw,38px); color: var(--text); font-weight: 750; margin: 8px 0 14px; }
+.coverageProgress { width: 100%; height: 22px; }
+.secondaryLink { display: inline-flex; text-decoration: none; padding: 9px 12px; border: 1px solid #c3d4e0; border-radius: 8px; }
+.splitMeter { display: flex; height: 30px; overflow: hidden; border-radius: 8px; margin: 12px 0; }
+.splitMeter > span:first-child { background: #357dcb; }
+.splitMeter > span:last-child { background: #d65364; }
+.pageControls { margin-top: 12px; }
+.pageControls span { margin-right: auto; color: var(--muted); }
+.compareIntro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.compareIntro h2, .compareIntro p { margin: 0; }
+.compareIntro [role="status"] { flex: 0 0 100%; }
+.scenarioPresets { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin-bottom: 16px; }
+.scenarioPresets button { display: grid; gap: 6px; text-align: left; padding: 15px; border-radius: 12px; }
+.scenarioPresets small { color: var(--muted); }
+.formField input, .formField select, .controls select { color-scheme: light; background: var(--panel); border-color: #c3d4e0; }
+.controls { flex-wrap: wrap; }
+.warningGauge { text-align: center; }
+.warningGauge h3 { text-align: left; }
+.gaugeDisplay { position: relative; width: min(260px,100%); margin: 12px auto 5px; --gauge: #0d9488; }
+.gaugeDisplay.watch { --gauge: #df952e; }
+.gaugeDisplay.high { --gauge: #d65364; }
+.gaugeDisplay svg { display: block; width: 100%; }
+.gaugeDisplay path { fill: none; stroke: #dce6ef; stroke-width: 17px; stroke-linecap: round; }
+.gaugeDisplay path + path { stroke: var(--gauge); }
+.gaugeDisplay strong { position: absolute; inset: 38% 0 auto; font-size: 36px; line-height: 1.05; }
+.gaugeDisplay small { display: block; font-size: 12px; color: var(--muted); }
+.exitLayout .exitMetricGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.fillVisualization { background: #f4f8fa; }
+.fillHeading span, .fillLegend { color: #435b71; }
+.fillVisualization progress, .fillVisualization progress::-webkit-progress-bar { background: #e7a444; }
+.fillVisualization progress::-webkit-progress-value { background: #0d9488; }
+.fillVisualization progress::-moz-progress-bar, .filledKey { background: #0d9488; }
+.unfilledKey { background: #e7a444; }
+.stressLayout .metricGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.stressField { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin: 14px 0; }
+.stressField output { border-radius: 6px; padding: 3px 8px; background: #e0f3ef; color: #086b63; }
+.stressField input { grid-column: 1 / -1; width: 100%; }
+.warningBadge.normal { background: #e0f3ec; color: #086b63; border-color: #bce3da; }
+.warningBadge.watch, .executionStatus.watch { background: #fff3df; color: #80521a; border-color: #ecd2a7; }
+.warningBadge.high { background: #fde9eb; color: #932b39; border-color: #edbcc1; }
+.warningBadge.abstain, .warningBadge.unknown, .executionStatus.abstain { background: #eaf0f5; color: #435b71; border-color: #c3d4e0; }
+@media (max-width: 1100px) { .presentationTiles { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 1500px) { .metricGrid.wide { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 720px) { .metricGrid.wide { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 720px) { .presentationTiles { grid-template-columns: 1fr; } .scenarioPresets { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 1050px) { .content, .productHome, .topbar { padding-inline: 20px; } }
+@media (max-width: 950px) { .graphPresentation { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .sidebar.productSidebar { height: auto; max-height: none; } .content, .productHome, .topbar { padding-inline: 16px; } .homeHero { grid-template-columns: 1fr; } }

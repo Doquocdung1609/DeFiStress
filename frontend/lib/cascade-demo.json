@@ -1,0 +1,27 @@
+{
+  "id": "c6f5428e-9fd7-4724-8956-e920699c4eb1",
+  "snapshot_id": "real-18843e5d109b092f268a",
+  "config": {
+    "name": "V42 UI control grid_-40_90; fixed locked configuration",
+    "shock_pct": -40,
+    "liquidity_haircut_pct": 90,
+    "gas_multiplier": 2,
+    "liquidator_capital_usdc": 10000000,
+    "liquidator_capacity_usdc": 2500000,
+    "liquidator_delay_steps": 0,
+    "liquidator_min_profit_usdc": 0,
+    "arbitrage_capacity_pct": 50,
+    "arbitrage_delay_steps": 0,
+    "horizon_steps": 120,
+    "timestep_seconds": 60,
+    "monte_carlo_runs": 100,
+    "seed": 20260914,
+    "volatility_pct": 2,
+    "liquidation_bonus": 1.05,
+    "ltv_override": null,
+    "liquidation_threshold_override": null,
+    "liquidation_bonus_override": null,
+    "max_waves": 100
+  },
+  "locked": false
+}

@@ -1,3 +1,46 @@
 import Link from "next/link";
 import { ProductNavigation } from "./components/ProductNavigation";
-export default function Home(){return <div className="shell"><ProductNavigation/><main className="productHome"><p className="eyebrow">PHÒNG MÔ PHỎNG RỦI RO TÀI CHÍNH PHI TẬP TRUNG</p><h1>Rủi ro lan truyền trong DeFi như thế nào?</h1><p className="productIntro">Khám phá dữ liệu blockchain, mô phỏng cú sốc thị trường và đánh giá những phản ứng dây chuyền trong hệ thống tài chính phi tập trung.</p><div className="caseCards"><article><span>01 / AAVE – UNISWAP</span><h2>Mô phỏng thanh lý dây chuyền</h2><p>Điều gì xảy ra với khoản vay khi giá ETH giảm và thanh khoản suy yếu?</p><ol><li>Giá tài sản giảm</li><li>Đánh giá mức an toàn khoản vay</li><li>Xét thanh lý và bán WETH</li><li>Tác động giá và phản hồi có điều kiện</li></ol><Link className="primary" href="/overview">Bắt đầu mô phỏng →</Link></article><article><span>02 / TERRA UST – LUNA</span><h2>Khủng hoảng stablecoin 2022</h2><p>Các dấu hiệu rủi ro xuất hiện khi nào và có thể đánh giá phương án ứng phó ra sao?</p><ol><li>Khám phá dữ liệu lịch sử</li><li>Đối chiếu mô hình tái dựng</li><li>Thử tình huống cảnh báo giả định</li><li>Đánh giá phương án thoát vị thế</li></ol><Link className="primary" href="/terra/historical-data">Khám phá Terra 2022 →</Link></article></div><section className="demoInvite"><h2>Lần đầu sử dụng DeFiStress?</h2><p>Bắt đầu với Aave rồi khám phá Terra. Mở từng bước để xem giải thích và thực hiện thao tác; trang chủ không tự chạy mô phỏng.</p><Link className="primary" href="/guided-demo">Bắt đầu demo có hướng dẫn</Link></section><p>ABM · Dữ liệu blockchain · Phân tích kịch bản · Trực quan hóa mạng · Lưu và xuất kết quả</p></main></div>}
+import { HomeTerraTrend } from "./components/HomeTerraTrend";
+
+export default function Home() {
+  return <div className="shell">
+    <ProductNavigation />
+    <main className="productHome">
+      <header className="presentationHero homeHero">
+        <div>
+        <p className="eyebrow">PHÒNG MÔ PHỎNG RỦI RO TÀI CHÍNH PHI TẬP TRUNG</p>
+        <h1>Hiểu rủi ro.<br />Mô phỏng phản ứng.</h1>
+        <p>Khám phá vòng phản hồi thanh lý trên Aave–Uniswap và phân tích diễn biến khủng hoảng Terra 2022.</p>
+        <Link className="primary" href="/guided-demo">Bắt đầu trình diễn</Link>
+        </div>
+        <div className="heroRisk" aria-label="Các yếu tố của rủi ro hệ thống">
+          <span>Giá</span><strong>Rủi ro hệ thống</strong><span>Dư nợ</span>
+          <span>Tác nhân</span><span>Thanh khoản</span>
+        </div>
+      </header>
+      <div className="caseCards">
+        <article>
+          <h2>Thanh lý dây chuyền</h2>
+          <span>Aave V3 và Uniswap V3</span>
+          <div className="homeMechanism">
+            <div className="presentationFlow"><span>WETH giảm giá</span> → <span>Aave xét thanh lý</span> → <span>Bán WETH trên Uniswap</span></div>
+            <p>↳ Phản hồi giá có điều kiện</p>
+          </div>
+          <p>Quan sát tác động giá và phản hồi định giá có điều kiện.</p>
+          <Link className="primary" href="/overview">Bắt đầu mô phỏng →</Link>
+        </article>
+        <article>
+          <h2>Khủng hoảng Terra 2022</h2>
+          <span>Giá UST lịch sử · USD</span>
+          <HomeTerraTrend />
+          <p>Quan sát mất neo, tái dựng cơ chế và đánh giá phương án ứng phó.</p>
+          <Link className="primary" href="/terra/historical-data">Khám phá Terra →</Link>
+        </article>
+      </div>
+      <section className="panel">
+        <h2>Từ dữ liệu đến kết quả</h2>
+        <div className="presentationFlow"><span>Dữ liệu</span> → <span>Thiết lập</span> → <span>Mô phỏng</span> → <span>Giải thích</span> → <span>Lưu và xuất</span></div>
+      </section>
+    </main>
+  </div>;
+}
