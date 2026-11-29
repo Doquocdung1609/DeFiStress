@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ContagionEdge, ContagionGraph, ContagionNode } from "./api";
 import {
+  compactGraphAmount,
   frameNarrative,
   frameImpactRatio,
   graphBadge,
@@ -125,7 +126,11 @@ describe("contagion graph view helpers", () => {
   it("describes an event-derived wave without changing scientific metrics", () => {
     const data = graph("REAL_MAINNET");
     const before = scientificMetricSignature(data);
-    expect(frameNarrative(data.frames[0])).toContain("$100");
+    expect(frameNarrative(data.frames[0])).toContain("100 USD");
+    expect(compactGraphAmount(1_500, "USDC")).toMatch(/1,5.*USDC/);
+    expect(compactGraphAmount(0, "USD")).toBe("0 USD");
+    expect(compactGraphAmount(0.001, "USDC")).toBe("< 0,01 USDC");
+    expect(compactGraphAmount(null, "USDC")).toBe("—");
     expect(frameImpactRatio(data.frames[0])).toBe(0.01);
     expect(playbackNarrative(data.frames[0], 2)).toContain("No second-wave liquidation occurred.");
     visibleNodes(data.nodes, false);

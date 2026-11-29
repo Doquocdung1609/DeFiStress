@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ContagionEdge, ContagionFrame, ContagionGraph as GraphData, Snapshot } from "@/lib/api";
 import { API_URL, api } from "@/lib/api";
 import {
+  compactGraphAmount,
   formatUsd,
   frameImpactRatio,
   graphBadge,
@@ -158,7 +159,7 @@ export function ContagionGraph({ snapshot, requestedRunId }: { snapshot: Snapsho
         <NetworkKpi label="Cascade depth" value={String(graph.graph_metadata.cascade_depth ?? 0)} detail="saved run metric" />
         <NetworkKpi label="Structural bridge" value={bridgeLabel} detail="deterministic betweenness rule" />
         </>}<NetworkKpi label="Bước đang xem" value={frame.wave===0?"Ban đầu":`Vòng ${frame.wave}`} detail={`${frame.liquidation_event_count} sự kiện thanh lý`} />
-        <NetworkKpi label="Nợ thanh lý trong vòng" value={formatUsd(frame.liquidation_volume_usd)} detail={`${formatUsd(totalLiquidated)} tổng`} />
+        <NetworkKpi label="Nợ thanh lý trong vòng (USD tương đương)" value={formatUsd(frame.liquidation_volume_usd)} detail={`${formatUsd(totalLiquidated)} toàn lượt`} />
         <NetworkKpi label="WETH bán thanh lý" value={frame.forced_weth.toLocaleString("vi-VN", { maximumFractionDigits: 4 })} detail="Khối lượng từ sự kiện mô phỏng" />
         <NetworkKpi label="Tác động giá DEX" value={currentImpact.toLocaleString("vi-VN", { style: "percent", maximumFractionDigits: 2 })} detail="Giá đầu/cuối vòng" />
       </div>
@@ -445,38 +446,28 @@ function formatMetric(value: number | null | undefined): string {
 }
 
 function nodeMetric(nodeId: string, metrics: Record<string, number | string | boolean | null>): string {
-  if (nodeId === "asset:weth") return shortMoney(Number(metrics.oracle_price_usd ?? 0));
-  if (nodeId === "asset:usdc") return `${shortMoney(Number(metrics.modeled_debt_usdc ?? 0))} nợ`;
+  if (nodeId === "asset:weth") return compactGraphAmount(metrics.oracle_price_usd, "USD");
+  if (nodeId === "asset:usdc") return `${compactGraphAmount(metrics.modeled_debt_usdc, "USDC")} nợ`;
   if (nodeId === "protocol:aave-v3") return `${Number(metrics.weth_usdc_cohort ?? 0).toLocaleString()} vị thế trong tuyến`;
-  if (nodeId === "protocol:uniswap-v3") return `Độ sâu −2% ${shortMoney(Number(metrics.depth_usdc_2pct ?? 0))}`;
+  if (nodeId === "protocol:uniswap-v3") return `Độ sâu −2% ${compactGraphAmount(metrics.depth_usdc_2pct, "USDC")}`;
   if (nodeId === "agent:borrower-cohort") return `${Number(metrics.active_borrowers ?? 0).toLocaleString()} người vay`;
   return nodeId === "market:reference" ? "Giá ngoại sinh" : "Theo cấu hình kịch bản";
 }
 
 function edgeMetric(edge: ContagionEdge): string {
   const raw = edge.raw_value;
-  if ("execution_value_usd" in raw) return shortMoney(Number(raw.execution_value_usd));
+  if ("execution_value_usd" in raw) return compactGraphAmount(raw.execution_value_usd, "USD");
   if ("price_impact_ratio" in raw) return `${(Number(raw.price_impact_ratio) * 100).toFixed(2)}%`;
-  if ("model_attributed_liquidated_debt_usd" in raw) return shortMoney(Number(raw.model_attributed_liquidated_debt_usd));
-  if ("weth_collateral_usd" in raw) return shortMoney(Number(raw.weth_collateral_usd));
-  if ("usdc_debt_usd" in raw) return shortMoney(Number(raw.usdc_debt_usd));
+  if ("model_attributed_liquidated_debt_usd" in raw) return compactGraphAmount(raw.model_attributed_liquidated_debt_usd, "USD");
+  if ("weth_collateral_usd" in raw) return compactGraphAmount(raw.weth_collateral_usd, "USD");
+  if ("usdc_debt_usd" in raw) return compactGraphAmount(raw.usdc_debt_usd, "USD");
   if ("sampled_debt_usd" in raw) return `${Number(raw.active_borrowers ?? 0).toLocaleString()} positions`;
-  if ("executable_depth_usdc_2pct" in raw) return `depth ${shortMoney(Number(raw.executable_depth_usdc_2pct))}`;
-  if ("debt_repaid_usd" in raw) return shortMoney(Number(raw.debt_repaid_usd));
+  if ("executable_depth_usdc_2pct" in raw) return compactGraphAmount(raw.executable_depth_usdc_2pct, "USDC");
+  if ("debt_repaid_usd" in raw) return compactGraphAmount(raw.debt_repaid_usd, "USD");
   if ("recovery_ratio" in raw) return `${(Number(raw.recovery_ratio) * 100).toFixed(1)}% recovered`;
   return edge.active ? edge.normalized_strength.toFixed(2) : "inactive";
 }
 
 function shortRelation(relation: string): string {
   return ({COLLATERAL_EXPOSURE:"Tài sản thế chấp",REVALUATION_CHANNEL:"Kênh định giá giả định",DEBT_EXPOSURE:"Khoản nợ USDC",BORROWER_POSITION_EXPOSURE:"Danh mục người vay",LIQUIDATION_ROUTE:"Tuyến WETH/USDC",EXECUTION_PRICE_CHANNEL:"Kênh tác động giá",LIQUIDATION_EXECUTION:"Thực thi thanh lý mô phỏng",ARBITRAGE_STABILIZATION:"Điều chỉnh giá arbitrage giả định",REFERENCE_PRICE_LINK:"Giá tham chiếu ngoại sinh",LIQUIDATION_FLOW:"Dòng bán WETH thanh lý",EXECUTION_PRICE_IMPACT:"Tác động giá bán thanh lý"} as Record<string,string>)[relation]??relation.replaceAll("_"," ").toLowerCase();
-}
-
-function shortMoney(value: number): string {
-  if (!Number.isFinite(value)) return "—";
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    notation: "compact",
-    maximumFractionDigits: 1,
-  }).format(value);
 }

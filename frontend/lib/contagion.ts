@@ -1,4 +1,4 @@
-import type { ContagionEdge, ContagionFrame, ContagionGraph, ContagionNode } from "./api";
+import { money, tokenQuantity, type ContagionEdge, type ContagionFrame, type ContagionGraph, type ContagionNode } from "./api";
 
 export type RelationFilter = "ALL" | "EXPOSURE" | "LIQUIDATION" | "PRICE_IMPACT" | "FEEDBACK";
 
@@ -56,9 +56,11 @@ export function scientificMetricSignature(graph: ContagionGraph): string {
 }
 
 export function formatUsd(value: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(value);
+  return money(value);
+}
+
+export function compactGraphAmount(value: unknown, unit: "USD" | "USDC"): string {
+  if (typeof value !== "number" || !Number.isFinite(value)) return "—";
+  if (Math.abs(value) < 1_000) return tokenQuantity(value) + " " + unit;
+  return value.toLocaleString("vi-VN", { notation: "compact", maximumFractionDigits: 2 }) + " " + unit;
 }
